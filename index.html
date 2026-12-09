@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Fiumi Connect | Comunicación Omnicanal, Agentes de IA, BPO &amp; Inteligencia Comercial B2B</title>
+    <meta
+      name="description"
+      content="Fiumi Connect potencia la comunicación empresarial en Latinoamérica: Chat Multiagente, Agentes de IA 24/7, Llamadas con IA, Auditoría de Calidad con IA, Prospekta B2B, CRMs a la medida, Call Center Inbound/Outbound y Mensajería Masiva."
+    />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="theme-color" content="#1e3a2f" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Fiumi Connect" />
+    <meta property="og:title" content="Fiumi Connect | Comunicación Corporativa, IA &amp; B2B" />
+    <meta
+      property="og:description"
+      content="Centraliza WhatsApp y canales digitales, automatiza con Agentes de IA 24/7, escala llamadas con IA y construye bases verificadas de tomadores de decisión B2B."
+    />
+    <meta property="og:url" content="https://fiumiconnect.com/" />
+    <meta property="og:image" content="./images/brand/favicon-192.jpg" />
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/jpeg" sizes="32x32" href="./images/brand/favicon-32.jpg" />
+    <link rel="apple-touch-icon" href="./images/brand/favicon-192.jpg" />
+
+    <!-- Meta Domain Verification -->
+    <meta name="facebook-domain-verification" content="fx92fxu7oii393zcwqj9ouan34z7qz" />
+
+    <!-- Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Prevent theme flash: default Light Mode (fiumi_theme_v1 = "light") -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('fiumi_theme_v1');
+          if (!saved) {
+            localStorage.setItem('fiumi_theme_v1', 'light');
+            saved = 'light';
+          }
+          if (saved === 'dark') {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+
+    <!-- Google Tag Manager -->
+    <script>
+      (function (w, d, s, l, i) {
+        w[l] = w[l] || [];
+        w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+        var f = d.getElementsByTagName(s)[0],
+          j = d.createElement(s),
+          dl = l != 'dataLayer' ? '&l=' + l : '';
+        j.async = true;
+        j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl;
+        f.parentNode.insertBefore(j, f);
+      })(window, document, 'script', 'dataLayer', 'GTM-NKJX4SV');
+    </script>
+    <!-- End Google Tag Manager -->
+
+    <!-- Google Analytics (gtag.js) - GT-WVXCG95 & UA-96318904-1 -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=GT-WVXCG95"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=UA-96318904-1"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag('set', 'linker', { domains: ['fiumiconnect.com'] });
+      gtag('js', new Date());
+      gtag('set', 'developer_id.dZTNiMT', true);
+      gtag('config', 'GT-WVXCG95');
+      gtag('config', 'UA-96318904-1');
+    </script>
+
+    <!-- Facebook Pixel Code -->
+    <script>
+      !(function (f, b, e, v, n, t, s) {
+        if (f.fbq) return;
+        n = f.fbq = function () {
+          n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments);
+        };
+        if (!f._fbq) f._fbq = n;
+        n.push = n;
+        n.loaded = !0;
+        n.version = '2.0';
+        n.queue = [];
+        t = b.createElement(e);
+        t.async = !0;
+        t.src = v;
+        s = b.getElementsByTagName(e)[0];
+        s.parentNode.insertBefore(t, s);
+      })(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
+      fbq('init', '314933759656861');
+      fbq('track', 'PageView');
+    </script>
+    <!-- End Facebook Pixel Code -->
+  </head>
+  <body class="bg-white text-slate-900 antialiased dark:bg-[#0b110f] dark:text-slate-100">
+    <!-- Google Tag Manager (noscript) -->
+    <noscript>
+      <iframe
+        src="https://www.googletagmanager.com/ns.html?id=GTM-NKJX4SV"
+        height="0"
+        width="0"
+        style="display: none; visibility: hidden"
+      ></iframe>
+    </noscript>
+    <!-- End Google Tag Manager (noscript) -->
+
+    <!-- Facebook Pixel (noscript) -->
+    <noscript>
+      <img
+        height="1"
+        width="1"
+        style="display: none"
+        src="https://www.facebook.com/tr?id=314933759656861&ev=PageView&noscript=1"
+        alt=""
+      />
+    </noscript>
+
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

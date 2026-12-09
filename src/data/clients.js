@@ -1,0 +1,21 @@
+// Real client logos downloaded from Fiumi Connect
+export const CLIENTS = [
+  { name: 'Wobi', logo: './images/clients/wobi.png' },
+  { name: 'Falabella', logo: './images/clients/falabella.png' },
+  { name: 'Adecco', logo: './images/clients/adecco.png' },
+  { name: 'British Council', logo: './images/clients/british-council.png' },
+  { name: 'Universidad del Rosario', logo: './images/clients/universidad-del-rosario.png' },
+  { name: 'Universidad Santo Tomás', logo: './images/clients/universidad-santo-tomas.png' },
+  { name: 'Findeter', logo: './images/clients/findeter.png' },
+  { name: 'Febor', logo: './images/clients/febor.png' },
+  { name: 'CESA', logo: './images/clients/cesa.png' },
+  { name: 'Clínica Retornar', logo: './images/clients/clinica-retornar.png' },
+  { name: 'Analdex', logo: './images/clients/analdex.png' },
+  { name: 'Passus', logo: './images/clients/passus.png' },
+  { name: 'Universidad Antonio Nariño', logo: './images/clients/universidad-antonio-narino.png' },
+  { name: 'CAM Medical', logo: './images/clients/cam-medical.png' },
+  { name: 'CLAM', logo: './images/clients/clam.png' },
+  { name: 'Gato Dumas', logo: './images/clients/gato-dumas.png' },
+  { name: 'Luis Miguel Abaleta', logo: './images/clients/luis-miguel-abaleta.png' },
+  { name: 'Orígenes', logo: './images/clients/origenes.png' },
+]

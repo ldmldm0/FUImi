@@ -1,0 +1,83 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --fiumi-forest: #1e3a2f;
+    --fiumi-forest-deep: #2d351f;
+    --fiumi-accent: #7cb342;
+    --fiumi-accent-bright: #99c047;
+    --surface-page: #ffffff;
+    --surface-subtle: #f8fafc;
+    --ink-primary: #0f172a;
+    --ink-secondary: #475569;
+  }
+
+  .dark {
+    --surface-page: #0b110f;
+    --surface-subtle: #111b17;
+    --ink-primary: #f8fafc;
+    --ink-secondary: #94a3b8;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+}
+
+/* Smooth infinite marquee for real client logos */
+@keyframes fiumi-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.fiumi-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: fiumi-marquee 42s linear infinite;
+}
+
+.fiumi-marquee-wrapper:hover .fiumi-marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fiumi-marquee-track {
+    animation: none;
+  }
+}
+
+/* Compact AI Assistant widget sizing guaranteed never to clip at 100% zoom */
+.fiumi-chat-panel {
+  width: min(360px, calc(100vw - 32px));
+  height: min(450px, calc(100vh - 115px));
+  max-height: calc(100vh - 115px);
+}
+
+/* Clean custom scrollbars for modals and chat messages */
+.fiumi-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.fiumi-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.fiumi-scroll::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.35);
+  border-radius: 9999px;
+}
+
+.fiumi-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.55);
+}
