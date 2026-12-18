@@ -38,12 +38,14 @@ export default function Hero({ t, lang, onOpenContact, onAskAi }) {
                 type="button"
                 id="hero-ai-btn"
                 onClick={() =>
-                  onAskAi(
-                    lang === 'es'
-                      ? 'Hola, quiero conocer las soluciones de IA, Chat Multiagente y B2B de Fiumi Connect para mi empresa.'
-                      : 'Hello, I want to learn about Fiumi Connect AI, Multi-Agent Chat, and B2B solutions for my company.',
-                    'Hero / Inicio'
-                  )
+                  onAskAi({
+                    service: 'Portafolio Fiumi Connect',
+                    section: 'Hero / Inicio',
+                    proactiveMessage:
+                      lang === 'es'
+                        ? '¡Hola! Veo que estás explorando Fiumi Connect. ¿Qué solución te interesa potenciar hoy: Call Center, Chatbots 24/7, Chat Multiagente, Llamadas IA o Prospekta B2B?'
+                        : 'Hello! I see you are exploring Fiumi Connect. Which solution would you like to explore today: Call Center, 24/7 Chatbots, Multi-Agent Chat, Voice AI, or Prospekta B2B?',
+                  })
                 }
                 className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-800 transition-colors hover:border-[#1e3a2f] hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-100 dark:hover:border-[#99c047] dark:hover:bg-slate-800"
               >

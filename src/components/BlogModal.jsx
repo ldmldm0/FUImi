@@ -1,7 +1,15 @@
 import { useEffect } from 'react'
-import { X, Calendar, Clock, Sparkles, ArrowRight, ExternalLink } from 'lucide-react'
+import { X, Calendar, Clock, Sparkles, ArrowRight } from 'lucide-react'
 
-export default function BlogModal({ post, lang, t, onClose, onAskAi, onOpenContact }) {
+export default function BlogModal({
+  post,
+  lang,
+  t,
+  onClose,
+  onAskAi,
+  onOpenContact,
+  onNavigate,
+}) {
   useEffect(() => {
     if (!post) return
     const onKeyDown = (e) => {
@@ -17,7 +25,7 @@ export default function BlogModal({ post, lang, t, onClose, onAskAi, onOpenConta
 
   if (!post) return null
 
-  const blocks = post.content[lang] || post.content.es
+  const blocks = (post.content[lang] || post.content.es).slice(0, 6)
 
   return (
     <div
@@ -28,7 +36,7 @@ export default function BlogModal({ post, lang, t, onClose, onAskAi, onOpenConta
       onClick={onClose}
     >
       <div
-        className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-[#111c18]"
+        className="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-[#111c18]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header bar */}
@@ -49,7 +57,7 @@ export default function BlogModal({ post, lang, t, onClose, onAskAi, onOpenConta
             </div>
             <h3
               id="blog-modal-title"
-              className="mt-1.5 font-display text-lg font-extrabold leading-snug tracking-tight text-slate-900 sm:text-2xl dark:text-white"
+              className="mt-1.5 font-display text-lg font-extrabold leading-snug tracking-tight text-slate-900 sm:text-xl dark:text-white"
             >
               {post.title[lang]}
             </h3>
@@ -64,23 +72,23 @@ export default function BlogModal({ post, lang, t, onClose, onAskAi, onOpenConta
           </button>
         </div>
 
-        {/* Article Reader Body */}
-        <div className="fiumi-scroll overflow-y-auto px-6 py-6">
-          <div className="mb-6 overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800">
+        {/* Article Summary Preview */}
+        <div className="fiumi-scroll overflow-y-auto px-6 py-5">
+          <div className="mb-5 overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800">
             <img
               src={post.image}
               alt={post.title[lang]}
-              className="max-h-72 w-full object-cover"
+              className="max-h-56 w-full object-cover"
             />
           </div>
 
-          <div className="space-y-4">
+          <div className="space-y-3.5">
             {blocks.map((block, index) => {
               if (block.tag === 'h2') {
                 return (
                   <h4
                     key={index}
-                    className="pt-3 font-display text-lg font-bold tracking-tight text-slate-900 dark:text-white"
+                    className="pt-2 font-display text-base font-bold tracking-tight text-slate-900 dark:text-white"
                   >
                     {block.text}
                   </h4>
@@ -90,26 +98,16 @@ export default function BlogModal({ post, lang, t, onClose, onAskAi, onOpenConta
                 return (
                   <h5
                     key={index}
-                    className="pt-1 font-display text-base font-bold text-[#1e3a2f] dark:text-[#99c047]"
+                    className="font-display text-sm font-bold text-[#1e3a2f] dark:text-[#99c047]"
                   >
                     {block.text}
                   </h5>
                 )
               }
-              if (block.tag === 'li') {
-                return (
-                  <p
-                    key={index}
-                    className="pl-4 text-sm leading-relaxed text-slate-700 before:mr-2 before:text-[#7cb342] before:content-['•'] dark:text-slate-300"
-                  >
-                    {block.text}
-                  </p>
-                )
-              }
               return (
                 <p
                   key={index}
-                  className="text-sm leading-relaxed text-slate-700 sm:text-[15px] dark:text-slate-300"
+                  className="text-sm leading-relaxed text-slate-700 dark:text-slate-300"
                 >
                   {block.text}
                 </p>
@@ -118,45 +116,49 @@ export default function BlogModal({ post, lang, t, onClose, onAskAi, onOpenConta
           </div>
         </div>
 
-        {/* Footer actions */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-slate-50 px-6 py-4 dark:border-slate-800 dark:bg-[#0c1411]">
-          <a
-            href={post.originalUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 transition-colors hover:text-[#1e3a2f] dark:text-slate-400 dark:hover:text-[#99c047]"
-          >
-            <span>{t.blog.sourceLink}</span>
-            <ExternalLink className="h-3.5 w-3.5" />
-          </a>
-
-          <div className="flex flex-wrap items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => {
-                onClose()
-                onAskAi(
+        {/* Footer actions: Consultar con IA + Ver más detallado (internal article route) */}
+        <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-slate-200 bg-slate-50 px-6 py-4 dark:border-slate-800 dark:bg-[#0c1411]">
+          <button
+            type="button"
+            onClick={() => {
+              onClose()
+              onAskAi({
+                service: post.category[lang],
+                section: `Blog: ${post.title[lang]}`,
+                proactiveMessage:
                   lang === 'es'
-                    ? `Acabo de leer el artículo "${post.title.es}" y quiero saber cómo Fiumi Connect puede implementarlo en mi empresa.`
-                    : `I just read the article "${post.title.en}" and want to learn how Fiumi Connect can implement this for my company.`,
-                  `Blog: ${post.title[lang]}`
-                )
-              }}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 transition-colors hover:border-[#1e3a2f] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-[#99c047]"
-            >
-              <Sparkles className="h-3.5 w-3.5 text-[#7cb342]" />
-              <span>{t.blog.askAiTopic}</span>
-            </button>
+                    ? `Veo que te interesa el artículo "${post.title.es}". ¿Quieres que te cuente cómo Fiumi Connect implementa esto en tu empresa?`
+                    : `I see you are interested in "${post.title.en}". Would you like to know how Fiumi Connect implements this for your team?`,
+              })
+            }}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 transition-colors hover:border-[#1e3a2f] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-[#99c047]"
+          >
+            <Sparkles className="h-3.5 w-3.5 text-[#7cb342]" />
+            <span>{t.blog.askAiTopic}</span>
+          </button>
 
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => {
                 onClose()
                 onOpenContact('')
               }}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#1e3a2f] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#2d351f] dark:bg-[#7cb342] dark:text-[#0b110f] dark:hover:bg-[#99c047]"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 transition-colors hover:border-[#1e3a2f] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
             >
               <span>{t.blog.requestAdvice}</span>
+            </button>
+
+            <button
+              id="blog-modal-full-detail"
+              type="button"
+              onClick={() => {
+                onClose()
+                onNavigate(`/blog/${post.id}`)
+              }}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#1e3a2f] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#2d351f] dark:bg-[#7cb342] dark:text-[#0b110f] dark:hover:bg-[#99c047]"
+            >
+              <span>{t.services.viewFullDetail}</span>
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>

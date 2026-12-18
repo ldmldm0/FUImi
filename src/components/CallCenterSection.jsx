@@ -22,10 +22,17 @@ const ICON_MAP = {
   'trending-up': TrendingUp,
 }
 
-export default function CallCenterSection({ lang, t, onSelectCallCenterService }) {
+export default function CallCenterSection({
+  lang,
+  t,
+  onSelectCallCenterService,
+  isSubpage = false,
+  onNavigate,
+}) {
   return (
     <section
       id="call-center"
+      data-proactive-section="Servicios de Call Center"
       className="scroll-mt-20 border-b border-slate-200/80 bg-white py-18 sm:py-22 dark:border-slate-800/80 dark:bg-[#0b110f]"
     >
       <div className="mx-auto max-w-7xl px-4 lg:px-6">
@@ -41,9 +48,22 @@ export default function CallCenterSection({ lang, t, onSelectCallCenterService }
               {t.callCenter.subtitle}
             </p>
           </div>
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-            {t.callCenter.clickHint}
-          </p>
+          <div className="flex flex-wrap items-center gap-3">
+            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              {t.callCenter.clickHint}
+            </p>
+            {!isSubpage && onNavigate && (
+              <button
+                type="button"
+                id="home-callcenter-full-btn"
+                onClick={() => onNavigate('/call-center')}
+                className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 transition-colors hover:border-[#1e3a2f] hover:text-[#1e3a2f] dark:border-slate-700 dark:bg-[#131e1a] dark:text-slate-100 dark:hover:border-[#99c047] dark:hover:text-[#99c047]"
+              >
+                <span>{t.services.viewFullDetail}</span>
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
         </div>
 
         {/* 8 Clickable Call Center Cards */}

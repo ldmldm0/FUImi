@@ -32,6 +32,8 @@ export default function CallCenterModal({
   onClose,
   onRequestInfo,
   onAskAi,
+  showFullPageLink = false,
+  onNavigate,
 }) {
   useEffect(() => {
     if (!item) return
@@ -135,34 +137,43 @@ export default function CallCenterModal({
         <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-slate-200 bg-slate-50 px-6 py-4 dark:border-slate-800 dark:bg-[#0c1411]">
           <button
             type="button"
-            onClick={onClose}
-            className="cursor-pointer rounded-lg px-3 py-2 text-xs font-semibold text-slate-600 transition-colors hover:bg-slate-200/70 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+            onClick={() => {
+              onClose()
+              onAskAi({
+                service: fullServiceLabel,
+                section: 'Call Center',
+                proactiveMessage:
+                  lang === 'es'
+                    ? `Veo que te interesa nuestro servicio de ${fullServiceLabel}. ¿Quieres conocer cómo estructuramos los indicadores, guiones y costos para tu volumen de llamadas?`
+                    : `I see you are interested in our ${fullServiceLabel} service. Would you like to review KPIs, scripts, and pricing for your call volume?`,
+              })
+            }}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-800 transition-colors hover:border-[#1e3a2f] hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-[#99c047]"
           >
-            {t.services.close}
+            <Sparkles className="h-3.5 w-3.5 text-[#7cb342]" />
+            <span>{t.services.modalCtaAi}</span>
           </button>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => {
-                onClose()
-                onAskAi(
-                  lang === 'es'
-                    ? `Quiero información detallada sobre el servicio de Call Center: ${item.title.es}.`
-                    : `I want detailed information about the Call Center service: ${item.title.en}.`,
-                  fullServiceLabel
-                )
-              }}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-800 transition-colors hover:border-[#1e3a2f] hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-[#99c047]"
-            >
-              <Sparkles className="h-3.5 w-3.5 text-[#7cb342]" />
-              <span>{t.services.modalCtaAi}</span>
-            </button>
+          <div className="flex flex-wrap items-center gap-2">
+            {showFullPageLink && onNavigate && (
+              <button
+                id="callcenter-modal-full-detail"
+                type="button"
+                onClick={() => {
+                  onClose()
+                  onNavigate('/call-center')
+                }}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#1e3a2f]/30 bg-white px-3.5 py-2.5 text-xs font-semibold text-[#1e3a2f] transition-colors hover:bg-[#1e3a2f]/5 dark:border-[#99c047]/40 dark:bg-slate-800 dark:text-[#99c047]"
+              >
+                <span>{t.services.viewFullDetail}</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+            )}
 
             <button
               type="button"
               id="callcenter-modal-request-info"
-              onClick={() => onRequestInfo(fullServiceLabel)}
+              onClick={() => onRequestInfo(item.title[lang], fullServiceLabel)}
               className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#1e3a2f] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#2d351f] dark:bg-[#7cb342] dark:text-[#0b110f] dark:hover:bg-[#99c047]"
             >
               <span>{t.callCenter.requestInfo}</span>

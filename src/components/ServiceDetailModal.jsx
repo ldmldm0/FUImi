@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
-import { X, CheckCircle2, Sparkles, ArrowRight } from 'lucide-react'
+import { X, CheckCircle2, Sparkles, ArrowRight, ExternalLink } from 'lucide-react'
+import { SERVICE_ID_TO_ROUTE } from '../utils/router'
 
 export default function ServiceDetailModal({
   service,
@@ -8,6 +9,7 @@ export default function ServiceDetailModal({
   onClose,
   onOpenContact,
   onAskAi,
+  onNavigate,
 }) {
   useEffect(() => {
     if (!service) return
@@ -23,6 +25,8 @@ export default function ServiceDetailModal({
   }, [service, onClose])
 
   if (!service) return null
+
+  const targetRoute = SERVICE_ID_TO_ROUTE[service.id] || '/'
 
   return (
     <div
@@ -108,31 +112,52 @@ export default function ServiceDetailModal({
           </div>
         </div>
 
-        {/* Modal Footer */}
-        <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-slate-200 bg-slate-50 px-6 py-4 dark:border-slate-800 dark:bg-[#0c1411]">
+        {/* Modal Footer: Consultar con IA + Solicitar demo + Ver más detallado */}
+        <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-slate-200 bg-slate-50 px-6 py-4 dark:border-slate-800 dark:bg-[#0c1411]">
           <button
             type="button"
             onClick={() => {
               onClose()
-              onAskAi(service.aiPrompt[lang], service.title[lang])
+              onAskAi({
+                service: service.title[lang],
+                section: service.title[lang],
+                proactiveMessage:
+                  lang === 'es'
+                    ? `Veo que te interesa ${service.title.es}. ¿Te gustaría conocer cómo lo adaptamos a tu volumen actual y revisar una cotización estimada?`
+                    : `I see you are interested in ${service.title.en}. Would you like to see how we tailor it to your current volume and review an estimate?`,
+              })
             }}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-slate-800 transition-colors hover:border-[#1e3a2f] hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-[#99c047]"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-800 transition-colors hover:border-[#1e3a2f] hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-[#99c047]"
           >
             <Sparkles className="h-3.5 w-3.5 text-[#7cb342]" />
             <span>{t.services.modalCtaAi}</span>
           </button>
 
-          <button
-            type="button"
-            onClick={() => {
-              onClose()
-              onOpenContact(service.title[lang])
-            }}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#1e3a2f] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#2d351f] dark:bg-[#7cb342] dark:text-[#0b110f] dark:hover:bg-[#99c047]"
-          >
-            <span>{t.services.modalCtaDemo}</span>
-            <ArrowRight className="h-3.5 w-3.5" />
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                onClose()
+                onOpenContact(service.title[lang])
+              }}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-800 transition-colors hover:border-[#1e3a2f] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+            >
+              <span>{t.services.modalCtaDemo}</span>
+            </button>
+
+            <button
+              id="service-modal-full-detail-btn"
+              type="button"
+              onClick={() => {
+                onClose()
+                onNavigate(targetRoute)
+              }}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#1e3a2f] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#2d351f] dark:bg-[#7cb342] dark:text-[#0b110f] dark:hover:bg-[#99c047]"
+            >
+              <span>{t.services.viewFullDetail}</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+          </div>
         </div>
       </div>
     </div>

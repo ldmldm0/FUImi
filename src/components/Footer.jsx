@@ -1,16 +1,16 @@
 import { Phone, Mail, MapPin } from 'lucide-react'
 import { CONTACT_INFO } from '../data/translations'
 
-export default function Footer({ t, onOpenContact, onOpenServiceModal }) {
+export default function Footer({ t, onOpenContact, onOpenServiceModal, onNavigate }) {
   const quickServices = [
-    { id: 'footer-srv-call-center', label: t.footer.quickServices.callCenter, type: 'scroll', target: '#call-center' },
+    { id: 'footer-srv-call-center', label: t.footer.quickServices.callCenter, type: 'route', path: '/call-center' },
     { id: 'footer-srv-chat-multiagente', label: t.footer.quickServices.chatMultiagente, type: 'modal', serviceId: 'chat-multiagente' },
-    { id: 'footer-srv-chatbot', label: t.footer.quickServices.chatbot, type: 'modal', serviceId: 'agentes-ia-chatbots' },
+    { id: 'footer-srv-chatbot', label: t.footer.quickServices.chatbot, type: 'route', path: '/chatbot' },
     { id: 'footer-srv-llamadas-ia', label: t.footer.quickServices.llamadasIa, type: 'modal', serviceId: 'llamadas-ia-auditoria' },
     { id: 'footer-srv-mensajeria-masiva', label: t.footer.quickServices.mensajeriaMasiva, type: 'modal', serviceId: 'mensajeria-masiva' },
-    { id: 'footer-srv-b2b', label: t.footer.quickServices.b2b, type: 'scroll', target: '#prospekta' },
+    { id: 'footer-srv-b2b', label: t.footer.quickServices.b2b, type: 'modal', serviceId: 'prospekta-b2b' },
     { id: 'footer-srv-crm', label: t.footer.quickServices.crmPersonalizado, type: 'modal', serviceId: 'crms-automatizaciones' },
-    { id: 'footer-srv-blog', label: t.footer.quickServices.blog, type: 'scroll', target: '#blog' },
+    { id: 'footer-srv-blog', label: t.footer.quickServices.blog, type: 'route', path: '/blog' },
   ]
 
   return (
@@ -20,7 +20,11 @@ export default function Footer({ t, onOpenContact, onOpenServiceModal }) {
           {/* Brand column */}
           <div className="sm:col-span-2 lg:col-span-1">
             <a
-              href="#inicio"
+              href="#/"
+              onClick={(e) => {
+                e.preventDefault()
+                onNavigate('/')
+              }}
               className="inline-flex items-center rounded-lg bg-white/95 px-3 py-1.5"
               aria-label="Fiumi Connect"
             >
@@ -63,7 +67,7 @@ export default function Footer({ t, onOpenContact, onOpenServiceModal }) {
             </div>
           </div>
 
-          {/* Quick-Access Services column (in-page scroll or informative modal) */}
+          {/* Quick-Access Services column (in-page route or informative modal) */}
           <div>
             <h3 className="font-display text-sm font-bold text-white">
               {t.footer.servicesTitle}
@@ -71,10 +75,14 @@ export default function Footer({ t, onOpenContact, onOpenServiceModal }) {
             <ul className="mt-4 space-y-2.5 text-sm text-slate-300">
               {quickServices.map((item) => (
                 <li key={item.id}>
-                  {item.type === 'scroll' ? (
+                  {item.type === 'route' ? (
                     <a
                       id={item.id}
-                      href={item.target}
+                      href={`#${item.path}`}
+                      onClick={(e) => {
+                        e.preventDefault()
+                        onNavigate(item.path)
+                      }}
                       className="transition-colors hover:text-[#99c047]"
                     >
                       {item.label}
@@ -101,19 +109,31 @@ export default function Footer({ t, onOpenContact, onOpenServiceModal }) {
             </h3>
             <ul className="mt-4 space-y-2.5 text-sm text-slate-300">
               <li>
-                <a href="#soluciones" className="transition-colors hover:text-[#99c047]">
+                <button
+                  type="button"
+                  onClick={() => onNavigate('/')}
+                  className="cursor-pointer transition-colors hover:text-[#99c047]"
+                >
+                  {t.nav.home}
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('/', 'soluciones')}
+                  className="cursor-pointer transition-colors hover:text-[#99c047]"
+                >
                   {t.nav.solutions}
-                </a>
+                </button>
               </li>
               <li>
-                <a href="#clientes" className="transition-colors hover:text-[#99c047]">
+                <button
+                  type="button"
+                  onClick={() => onNavigate('/', 'clientes')}
+                  className="cursor-pointer transition-colors hover:text-[#99c047]"
+                >
                   {t.nav.clients}
-                </a>
-              </li>
-              <li>
-                <a href="#testimonios" className="transition-colors hover:text-[#99c047]">
-                  {t.nav.testimonials}
-                </a>
+                </button>
               </li>
               <li>
                 <button

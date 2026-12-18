@@ -1,11 +1,60 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Bot, X, Send, Sparkles, Loader2 } from 'lucide-react'
 import { CONTACT_INFO } from '../data/translations'
-import { sendChatWebhook } from '../utils/webhook'
+import {
+  sendChatWebhook,
+  sendProactiveContextWebhook,
+  reserveProactiveSignature,
+} from '../utils/webhook'
+
+function getProactiveCopyForContext(routePath, sectionName, lang) {
+  if (routePath === '/call-center' || sectionName === 'Servicios de Call Center') {
+    return {
+      section: sectionName || 'Call Center',
+      service: 'Call Center Inbound & Outbound',
+      message:
+        lang === 'es'
+          ? '¿Necesitas apoyo con Call Center Inbound o Outbound? Puedo contarte cómo medimos indicadores por campaña, supervisión y grabación del 100%.'
+          : 'Looking for Inbound or Outbound Call Center support? I can share how we structure campaign KPIs, live supervision, and 100% call recording.',
+    }
+  }
+  if (routePath === '/chatbot' || sectionName === 'Tipos de Chatbots') {
+    return {
+      section: sectionName || 'Chatbot',
+      service: 'Chatbots 24/7',
+      message:
+        lang === 'es'
+          ? '¿Te gustaría saber cuál de nuestros 5 Chatbots (Menú, Encuestas, Pedidos, Cobranzas o Citas Médicas) se adapta mejor a tu empresa?'
+          : 'Would you like to see which of our 5 Chatbots (Menu, Surveys, Orders, Collections, or Medical Scheduling) fits your business best?',
+    }
+  }
+  if (routePath === '/blog' || routePath === '/blog-article') {
+    return {
+      section: sectionName || 'Blog',
+      service: 'Consultoría B2B',
+      message:
+        lang === 'es'
+          ? '¿Algún tema del Blog te llamó la atención? Pregúntame cómo aplicamos esa estrategia en Fiumi Connect.'
+          : 'Did a Blog guide catch your interest? Ask me how Fiumi Connect implements that framework for B2B teams.',
+    }
+  }
+  if (sectionName === 'Prospekta B2B') {
+    return {
+      section: 'Prospekta B2B',
+      service: 'Prospekta B2B & Inteligencia Comercial',
+      message:
+        lang === 'es'
+          ? '¿Buscas bases de datos verificadas de tomadores de decisión B2B? Puedo explicarte cómo validamos cada cargo y correo corporativo.'
+          : 'Looking for verified B2B decision-maker databases? I can explain how we confirm every executive role and corporate email.',
+    }
+  }
+  return null
+}
 
 export default function FloatingWidgets({
   lang,
   t,
+  currentRoute,
   chatOpen,
   setChatOpen,
   pendingPrompt,
@@ -16,8 +65,16 @@ export default function FloatingWidgets({
   ])
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
-  const [activeSection, setActiveSection] = useState('General')
+  const [activeContext, setActiveContext] = useState({
+    page: '#/',
+    section: 'Inicio',
+    service: '',
+  })
+  const [proactiveBanner, setProactiveBanner] = useState(null)
+
   const scrollRef = useRef(null)
+  const inputRef = useRef(null)
+  const lastLocalProactiveRef = useRef('')
 
   // Auto-scroll to latest message
   useEffect(() => {
@@ -26,23 +83,198 @@ export default function FloatingWidgets({
     }
   }, [messages, loading, chatOpen])
 
-  // Handle external "Consultar con IA" triggers from anywhere on the site
+  // Clear stale proactive toast whenever route or language changes
   useEffect(() => {
-    if (pendingPrompt && pendingPrompt.text) {
-      const { text, section } = pendingPrompt
-      clearPendingPrompt()
-      setChatOpen(true)
-      setActiveSection(section || 'General')
-      dispatchUserMessage(text, section || 'General')
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pendingPrompt])
+    setProactiveBanner(null)
+  }, [currentRoute, lang])
 
-  async function dispatchUserMessage(text, sectionOverride) {
+  /**
+   * Core proactive trigger:
+   * 1. Reserves anti-duplicate signature synchronously and displays the exact assistant
+   *    message immediately in the chat UI (and banner if closed).
+   * 2. Sends POST to PROACTIVE_CONTEXT_WEBHOOK_URL (n8n -> Postgres memory)
+   *    BEFORE the user replies.
+   */
+  const triggerProactiveAssistant = useCallback(
+    ({ message, page, section, service = '', openWidget = false, force = false }) => {
+      const cleanMsg = (message || '').trim()
+      if (!cleanMsg) return
+
+      const resolvedPage =
+        page ||
+        (typeof window !== 'undefined' ? window.location.hash || `#${currentRoute}` : `#${currentRoute}`)
+      const resolvedSection = section || 'General'
+      const localKey = `${resolvedPage}::${resolvedSection}::${service}::${cleanMsg}`
+
+      if (localKey === lastLocalProactiveRef.current && !force) {
+        if (openWidget) setChatOpen(true)
+        return
+      }
+
+      const reservation = reserveProactiveSignature({
+        message: cleanMsg,
+        page: resolvedPage,
+        section: resolvedSection,
+        service,
+        force,
+      })
+
+      if (!reservation.allowed) {
+        if (openWidget) setChatOpen(true)
+        return
+      }
+
+      lastLocalProactiveRef.current = localKey
+      setActiveContext({
+        page: resolvedPage,
+        section: resolvedSection,
+        service,
+      })
+
+      // 1. Show message immediately in the chat UI
+      setMessages((prev) => {
+        const last = prev[prev.length - 1]
+        if (last && last.role === 'assistant' && last.text === cleanMsg) {
+          return prev
+        }
+        return [
+          ...prev,
+          {
+            id: `proactive_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            role: 'assistant',
+            text: cleanMsg,
+            isProactive: true,
+          },
+        ]
+      })
+
+      if (openWidget) {
+        setProactiveBanner(null)
+        setChatOpen(true)
+        setTimeout(() => {
+          if (inputRef.current) inputRef.current.focus()
+        }, 120)
+      } else {
+        setProactiveBanner({
+          message: cleanMsg,
+          section: resolvedSection,
+          service,
+        })
+      }
+
+      // 2. Sync to n8n / Postgres memory in parallel
+      sendProactiveContextWebhook({
+        message: cleanMsg,
+        page: resolvedPage,
+        section: resolvedSection,
+        service,
+        force,
+        alreadyReserved: true,
+      })
+    },
+    [currentRoute, setChatOpen]
+  )
+
+  // Handle explicit "Consultar con IA" triggers from any card, modal, or page
+  useEffect(() => {
+    if (!pendingPrompt) return
+    const promptData = pendingPrompt
+    clearPendingPrompt()
+
+    const pageHash =
+      typeof window !== 'undefined' ? window.location.hash || `#${currentRoute}` : `#${currentRoute}`
+
+    const proactiveMsg =
+      promptData.proactiveMessage ||
+      (lang === 'es'
+        ? `Veo que te interesa ${promptData.service || promptData.section || 'nuestras soluciones'}. ¿Te gustaría conocer alcance, integraciones y recibir una cotización estimada?`
+        : `I see you are interested in ${promptData.service || promptData.section || 'our solutions'}. Would you like to review scope, integrations, and an estimate?`)
+
+    triggerProactiveAssistant({
+      message: proactiveMsg,
+      page: pageHash,
+      section: promptData.section || 'Consultar con IA',
+      service: promptData.service || '',
+      openWidget: true,
+      force: true,
+    })
+  }, [pendingPrompt, clearPendingPrompt, currentRoute, lang, triggerProactiveAssistant])
+
+  // Automatic proactive trigger on subpage dwell (Call Center, Chatbot, Blog)
+  useEffect(() => {
+    const copy = getProactiveCopyForContext(currentRoute, '', lang)
+    if (!copy) return
+
+    const timer = setTimeout(() => {
+      const pageHash =
+        typeof window !== 'undefined' ? window.location.hash || `#${currentRoute}` : `#${currentRoute}`
+      triggerProactiveAssistant({
+        message: copy.message,
+        page: pageHash,
+        section: copy.section,
+        service: copy.service,
+        openWidget: false,
+      })
+    }, 4500)
+
+    return () => clearTimeout(timer)
+  }, [currentRoute, lang, triggerProactiveAssistant])
+
+  // Automatic proactive trigger via scroll / active visible section on Home & subpages
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof IntersectionObserver === 'undefined') return
+
+    const targets = Array.from(document.querySelectorAll('[data-proactive-section]'))
+    if (targets.length === 0) return
+
+    let dwellTimer = null
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0]
+
+        if (!visible) return
+        const sectionName = visible.target.getAttribute('data-proactive-section') || ''
+        if (!sectionName) return
+
+        const pageHash = window.location.hash || `#${currentRoute}`
+        setActiveContext((prev) => ({
+          ...prev,
+          page: pageHash,
+          section: sectionName,
+        }))
+
+        const copy = getProactiveCopyForContext(currentRoute, sectionName, lang)
+        if (!copy) return
+
+        if (dwellTimer) clearTimeout(dwellTimer)
+        dwellTimer = setTimeout(() => {
+          triggerProactiveAssistant({
+            message: copy.message,
+            page: pageHash,
+            section: copy.section,
+            service: copy.service,
+            openWidget: false,
+          })
+        }, 3200)
+      },
+      { threshold: 0.45 }
+    )
+
+    targets.forEach((el) => observer.observe(el))
+
+    return () => {
+      if (dwellTimer) clearTimeout(dwellTimer)
+      observer.disconnect()
+    }
+  }, [currentRoute, lang, triggerProactiveAssistant])
+
+  async function dispatchUserMessage(text) {
     const trimmed = text.trim()
     if (!trimmed || loading) return
 
-    const seccion = sectionOverride || activeSection || 'General'
     const userMsg = {
       id: `u_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
       role: 'user',
@@ -51,13 +283,16 @@ export default function FloatingWidgets({
 
     setMessages((prev) => [...prev, userMsg])
     setInput('')
+    setProactiveBanner(null)
     setLoading(true)
 
     try {
       const data = await sendChatWebhook({
         mensaje: trimmed,
-        seccion,
+        seccion: activeContext.section || 'General',
         idioma: lang,
+        page: activeContext.page || (typeof window !== 'undefined' ? window.location.hash || '#/' : '#/'),
+        service: activeContext.service || '',
       })
 
       const replyText =
@@ -92,9 +327,18 @@ export default function FloatingWidgets({
     dispatchUserMessage(input)
   }
 
+  const lastMessage = messages[messages.length - 1]
+  const showProactiveReplyChips =
+    lastMessage && lastMessage.isProactive && !loading
+
+  const proactiveReplyChips =
+    lang === 'es'
+      ? ['Sí, dame más datos', 'Quiero cotizar', 'Hablar con un especialista']
+      : ['Yes, tell me more', 'Request pricing', 'Speak with a specialist']
+
   return (
     <>
-      {/* Left-side Direct WhatsApp Floating Button */}
+      {/* Left-side Direct WhatsApp Floating Button (Persistent across ALL pages) */}
       <a
         id="floating-whatsapp-btn"
         href={CONTACT_INFO.whatsappHref}
@@ -109,8 +353,40 @@ export default function FloatingWidgets({
         <span className="hidden sm:inline">{t.widgets.whatsappLabel}</span>
       </a>
 
-      {/* Right-side Compact Fiumi Connect AI Assistant Widget */}
+      {/* Right-side Persistent Proactive AI Assistant Widget */}
       <div className="fixed right-4 bottom-4 z-40 flex flex-col items-end sm:right-5 sm:bottom-5">
+        {/* Non-intrusive proactive speech bubble when widget is minimized */}
+        {!chatOpen && proactiveBanner && (
+          <div
+            id="fiumi-proactive-bubble"
+            className="mb-2.5 w-[min(300px,calc(100vw-32px))] rounded-xl border border-slate-200 bg-white p-3.5 shadow-xl dark:border-slate-700 dark:bg-[#121e19]"
+          >
+            <div className="flex items-start justify-between gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setProactiveBanner(null)
+                  setChatOpen(true)
+                }}
+                className="cursor-pointer text-left text-xs leading-relaxed text-slate-700 hover:text-slate-950 dark:text-slate-200 dark:hover:text-white"
+              >
+                <span className="mb-1 block text-[10.5px] font-bold uppercase tracking-wider text-[#558b2f] dark:text-[#99c047]">
+                  {t.widgets.aiHeaderTitle}
+                </span>
+                {proactiveBanner.message}
+              </button>
+              <button
+                type="button"
+                aria-label={t.services.close}
+                onClick={() => setProactiveBanner(null)}
+                className="shrink-0 cursor-pointer rounded p-0.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+        )}
+
         {chatOpen && (
           <section
             id="fiumi-ai-widget"
@@ -177,6 +453,22 @@ export default function FloatingWidgets({
                 )
               })}
 
+              {/* Quick reply chips after proactive prompt */}
+              {showProactiveReplyChips && (
+                <div className="flex flex-wrap gap-1.5 pt-1">
+                  {proactiveReplyChips.map((chip) => (
+                    <button
+                      key={chip}
+                      type="button"
+                      onClick={() => dispatchUserMessage(chip)}
+                      className="cursor-pointer rounded-lg border border-[#7cb342]/50 bg-[#7cb342]/10 px-2.5 py-1.5 text-left text-[11.5px] font-semibold text-[#1e3a2f] transition-colors hover:bg-[#7cb342]/20 dark:border-[#99c047]/40 dark:bg-[#7cb342]/15 dark:text-[#99c047]"
+                    >
+                      {chip}
+                    </button>
+                  ))}
+                </div>
+              )}
+
               {/* Quick suggestion chips on fresh conversation */}
               {messages.length === 1 && !loading && (
                 <div className="flex flex-wrap gap-1.5 pt-1">
@@ -184,7 +476,7 @@ export default function FloatingWidgets({
                     <button
                       key={prompt}
                       type="button"
-                      onClick={() => dispatchUserMessage(prompt, 'Quick Prompt')}
+                      onClick={() => dispatchUserMessage(prompt)}
                       className="cursor-pointer rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-left text-[11.5px] font-medium text-slate-700 transition-colors hover:border-[#7cb342] hover:text-[#1e3a2f] dark:border-slate-700 dark:bg-[#15221d] dark:text-slate-200 dark:hover:border-[#99c047] dark:hover:text-[#99c047]"
                     >
                       {prompt}
@@ -209,6 +501,7 @@ export default function FloatingWidgets({
               className="flex shrink-0 items-center gap-2 border-t border-slate-200 bg-white p-2.5 dark:border-slate-800 dark:bg-[#101a16]"
             >
               <input
+                ref={inputRef}
                 id="ai-chat-input"
                 type="text"
                 value={input}
@@ -234,7 +527,10 @@ export default function FloatingWidgets({
         <button
           id="floating-ai-toggle-btn"
           type="button"
-          onClick={() => setChatOpen((v) => !v)}
+          onClick={() => {
+            setProactiveBanner(null)
+            setChatOpen((v) => !v)
+          }}
           aria-label={t.widgets.aiButtonAria}
           aria-expanded={chatOpen}
           className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#1e3a2f] px-4 py-3 text-sm font-semibold text-white shadow-lg transition-transform hover:scale-[1.03] hover:bg-[#2d351f] focus:ring-2 focus:ring-[#7cb342]/50 focus:outline-none dark:bg-[#7cb342] dark:text-[#0b110f] dark:hover:bg-[#99c047]"

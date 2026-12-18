@@ -149,7 +149,16 @@ export default function ServicesSection({ lang, t, onSelectService, onAskAi }) {
                   <button
                     type="button"
                     id={`service-ai-${service.id}`}
-                    onClick={() => onAskAi(service.aiPrompt[lang], service.title[lang])}
+                    onClick={() =>
+                      onAskAi({
+                        service: service.title[lang],
+                        section: service.title[lang],
+                        proactiveMessage:
+                          lang === 'es'
+                            ? `Veo que te interesa ${service.title.es}. ¿Te gustaría conocer cómo implementarlo en tu operación y ver una estimación a la medida?`
+                            : `I see you are interested in ${service.title.en}. Would you like to see how we deploy it for your team and review a tailored estimate?`,
+                      })
+                    }
                     className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-[#1e3a2f] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#2d351f] dark:bg-[#7cb342] dark:text-[#0b110f] dark:hover:bg-[#99c047]"
                   >
                     <Sparkles className="h-3.5 w-3.5" />

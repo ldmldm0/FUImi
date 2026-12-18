@@ -33,22 +33,49 @@ function SocialIcon({ type }) {
   )
 }
 
-export default function Header({ lang, setLang, theme, toggleTheme, t, onOpenContact }) {
+export default function Header({
+  lang,
+  setLang,
+  theme,
+  toggleTheme,
+  t,
+  currentRoute,
+  onNavigate,
+  onOpenContact,
+}) {
   const [mobileOpen, setMobileOpen] = useState(false)
 
+  // Compact single-line 10-item menu (Testimonios removed per Phase 1 spec)
   const navItems = [
-    { href: '#soluciones', label: t.nav.solutions },
-    { href: '#prospekta', label: t.nav.b2b },
-    { href: '#clientes', label: t.nav.clients },
-    { href: '#testimonios', label: t.nav.testimonials },
-    { href: '#blog', label: t.nav.blog },
+    { path: '/', label: t.nav.home, id: 'nav-inicio' },
+    { path: '/call-center', label: t.nav.callCenter, id: 'nav-call-center' },
+    { path: '/chat-multiagente', label: t.nav.chatMultiagente, id: 'nav-chat-multiagente' },
+    { path: '/chatbot', label: t.nav.chatbot, id: 'nav-chatbot' },
+    { path: '/llamadas-ia', label: t.nav.llamadasIa, id: 'nav-llamadas-ia' },
+    { path: '/mensajeria', label: t.nav.mensajeria, id: 'nav-mensajeria' },
+    { path: '/b2b', label: t.nav.b2b, id: 'nav-b2b' },
+    { path: '/crm', label: t.nav.crm, id: 'nav-crm' },
+    { path: '/apps-web', label: t.nav.appsWeb, id: 'nav-apps-web' },
+    { path: '/blog', label: t.nav.blog, id: 'nav-blog' },
   ]
+
+  function isActiveRoute(path) {
+    if (path === '/blog') {
+      return currentRoute === '/blog' || currentRoute === '/blog-article'
+    }
+    return currentRoute === path
+  }
+
+  function handleNavClick(path) {
+    setMobileOpen(false)
+    onNavigate(path)
+  }
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-slate-200/80 bg-white/95 backdrop-blur-md transition-colors dark:border-slate-800/90 dark:bg-[#0b110f]/95">
       {/* Slim corporate utility strip with real contact info */}
       <div className="hidden border-b border-slate-200/70 bg-[#1e3a2f] text-slate-100 md:block dark:border-slate-800 dark:bg-[#080d0b]">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-1.5 text-xs lg:px-6">
+        <div className="mx-auto flex max-w-[1400px] items-center justify-between px-4 py-1.5 text-xs lg:px-6">
           <div className="flex items-center gap-5 whitespace-nowrap">
             <a
               href={CONTACT_INFO.phoneHref}
@@ -103,56 +130,65 @@ export default function Header({ lang, setLang, theme, toggleTheme, t, onOpenCon
       </div>
 
       {/* Single-line primary navigation bar at 100% zoom */}
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 lg:px-6">
+      <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between gap-2 px-3 sm:px-4 lg:px-5">
         <a
-          href="#inicio"
-          className="flex shrink-0 items-center rounded-lg transition-opacity hover:opacity-90 dark:bg-white/95 dark:px-2.5 dark:py-1"
+          href="#/"
+          onClick={(e) => {
+            e.preventDefault()
+            handleNavClick('/')
+          }}
+          className="flex shrink-0 items-center rounded-lg transition-opacity hover:opacity-90 dark:bg-white/95 dark:px-2 dark:py-0.5"
           aria-label="Fiumi Connect Inicio"
         >
           <img
             src="./images/brand/logo-fiumi.png"
             alt="Fiumi Connect"
-            className="h-8 w-auto object-contain sm:h-9"
+            className="h-7 w-auto object-contain xl:h-8"
           />
         </a>
 
-        {/* Desktop navigation — strictly single-line */}
+        {/* Desktop 10-item single-row navigation */}
         <nav
           aria-label="Primary Navigation"
-          className="hidden items-center gap-4 lg:flex xl:gap-6"
+          className="hidden min-w-0 items-center gap-2 lg:flex xl:gap-3"
         >
-          {navItems.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              className="whitespace-nowrap text-[13.5px] font-medium text-slate-700 transition-colors hover:text-[#1e3a2f] dark:text-slate-200 dark:hover:text-[#99c047]"
-            >
-              {item.label}
-            </a>
-          ))}
-          <button
-            type="button"
-            id="nav-contact-btn"
-            onClick={() => onOpenContact('')}
-            className="cursor-pointer whitespace-nowrap text-[13.5px] font-medium text-slate-700 transition-colors hover:text-[#1e3a2f] dark:text-slate-200 dark:hover:text-[#99c047]"
-          >
-            {t.nav.contact}
-          </button>
+          {navItems.map((item) => {
+            const active = isActiveRoute(item.path)
+            return (
+              <a
+                key={item.path}
+                id={item.id}
+                href={`#${item.path}`}
+                onClick={(e) => {
+                  e.preventDefault()
+                  handleNavClick(item.path)
+                }}
+                aria-current={active ? 'page' : undefined}
+                className={`whitespace-nowrap rounded-md px-1.5 py-1 text-[11.5px] font-medium transition-colors xl:px-2 xl:text-[12.5px] ${
+                  active
+                    ? 'bg-[#1e3a2f]/8 font-semibold text-[#1e3a2f] dark:bg-[#7cb342]/15 dark:text-[#99c047]'
+                    : 'text-slate-700 hover:bg-slate-100 hover:text-[#1e3a2f] dark:text-slate-200 dark:hover:bg-slate-800/70 dark:hover:text-[#99c047]'
+                }`}
+              >
+                {item.label}
+              </a>
+            )
+          })}
         </nav>
 
         {/* Right controls — ES|EN, Theme Toggle, Demo CTA */}
-        <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           {/* ES | EN Language Toggle */}
           <div
             role="group"
             aria-label="Language switcher"
-            className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-100/90 p-0.5 text-xs font-semibold dark:border-slate-700 dark:bg-slate-800/80"
+            className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-100/90 p-0.5 text-[11px] font-semibold dark:border-slate-700 dark:bg-slate-800/80"
           >
             <button
               type="button"
               id="lang-es-btn"
               onClick={() => setLang('es')}
-              className={`cursor-pointer rounded-md px-2 py-1 transition-colors ${
+              className={`cursor-pointer rounded-md px-1.5 py-1 transition-colors xl:px-2 ${
                 lang === 'es'
                   ? 'bg-[#1e3a2f] text-white shadow-xs dark:bg-[#7cb342] dark:text-[#0b110f]'
                   : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
@@ -164,7 +200,7 @@ export default function Header({ lang, setLang, theme, toggleTheme, t, onOpenCon
               type="button"
               id="lang-en-btn"
               onClick={() => setLang('en')}
-              className={`cursor-pointer rounded-md px-2 py-1 transition-colors ${
+              className={`cursor-pointer rounded-md px-1.5 py-1 transition-colors xl:px-2 ${
                 lang === 'en'
                   ? 'bg-[#1e3a2f] text-white shadow-xs dark:bg-[#7cb342] dark:text-[#0b110f]'
                   : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
@@ -181,12 +217,12 @@ export default function Header({ lang, setLang, theme, toggleTheme, t, onOpenCon
             onClick={toggleTheme}
             aria-label={theme === 'dark' ? t.nav.themeLight : t.nav.themeDark}
             title={theme === 'dark' ? t.nav.themeLight : t.nav.themeDark}
-            className="inline-flex h-8.5 w-8.5 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200 dark:hover:border-slate-600 dark:hover:bg-slate-800"
+            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200 dark:hover:border-slate-600 dark:hover:bg-slate-800"
           >
             {theme === 'dark' ? (
-              <Sun className="h-4 w-4 text-[#99c047]" />
+              <Sun className="h-3.5 w-3.5 text-[#99c047]" />
             ) : (
-              <Moon className="h-4 w-4 text-[#1e3a2f]" />
+              <Moon className="h-3.5 w-3.5 text-[#1e3a2f]" />
             )}
           </button>
 
@@ -195,7 +231,7 @@ export default function Header({ lang, setLang, theme, toggleTheme, t, onOpenCon
             type="button"
             id="header-demo-btn"
             onClick={() => onOpenContact('')}
-            className="hidden cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#1e3a2f] px-3.5 py-2 text-[13px] font-semibold text-white shadow-xs transition-all hover:bg-[#2d351f] sm:inline-flex dark:bg-[#7cb342] dark:text-[#0b110f] dark:hover:bg-[#99c047]"
+            className="hidden cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg bg-[#1e3a2f] px-3 py-1.5 text-[12px] font-semibold text-white shadow-xs transition-all hover:bg-[#2d351f] sm:inline-flex xl:px-3.5 xl:py-2 xl:text-[12.5px] dark:bg-[#7cb342] dark:text-[#0b110f] dark:hover:bg-[#99c047]"
           >
             <span>{t.nav.requestDemo}</span>
             <ArrowUpRight className="h-3.5 w-3.5" />
@@ -208,7 +244,7 @@ export default function Header({ lang, setLang, theme, toggleTheme, t, onOpenCon
             onClick={() => setMobileOpen((v) => !v)}
             aria-label={mobileOpen ? t.nav.closeMenu : t.nav.openMenu}
             aria-expanded={mobileOpen}
-            className="inline-flex h-8.5 w-8.5 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 lg:hidden dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 lg:hidden dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
           >
             {mobileOpen ? <X className="h-4.5 w-4.5" /> : <Menu className="h-4.5 w-4.5" />}
           </button>
@@ -217,28 +253,28 @@ export default function Header({ lang, setLang, theme, toggleTheme, t, onOpenCon
 
       {/* Mobile Navigation Drawer */}
       {mobileOpen && (
-        <div className="border-t border-slate-200 bg-white px-4 py-4 shadow-lg lg:hidden dark:border-slate-800 dark:bg-[#0f1814]">
-          <nav className="flex flex-col gap-1">
-            {navItems.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                onClick={() => setMobileOpen(false)}
-                className="rounded-lg px-3 py-2.5 text-sm font-medium text-slate-800 transition-colors hover:bg-slate-100 dark:text-slate-100 dark:hover:bg-slate-800"
-              >
-                {item.label}
-              </a>
-            ))}
-            <button
-              type="button"
-              onClick={() => {
-                setMobileOpen(false)
-                onOpenContact('')
-              }}
-              className="cursor-pointer rounded-lg px-3 py-2.5 text-left text-sm font-medium text-slate-800 transition-colors hover:bg-slate-100 dark:text-slate-100 dark:hover:bg-slate-800"
-            >
-              {t.nav.contact}
-            </button>
+        <div className="max-h-[82vh] overflow-y-auto border-t border-slate-200 bg-white px-4 py-4 shadow-lg lg:hidden dark:border-slate-800 dark:bg-[#0f1814]">
+          <nav className="grid grid-cols-2 gap-1.5">
+            {navItems.map((item) => {
+              const active = isActiveRoute(item.path)
+              return (
+                <a
+                  key={item.path}
+                  href={`#${item.path}`}
+                  onClick={(e) => {
+                    e.preventDefault()
+                    handleNavClick(item.path)
+                  }}
+                  className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                    active
+                      ? 'bg-[#1e3a2f]/10 font-semibold text-[#1e3a2f] dark:bg-[#7cb342]/15 dark:text-[#99c047]'
+                      : 'text-slate-800 hover:bg-slate-100 dark:text-slate-100 dark:hover:bg-slate-800'
+                  }`}
+                >
+                  {item.label}
+                </a>
+              )
+            })}
           </nav>
 
           <div className="mt-4 border-t border-slate-200 pt-4 dark:border-slate-800">

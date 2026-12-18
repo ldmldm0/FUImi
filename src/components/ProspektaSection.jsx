@@ -4,6 +4,7 @@ export default function ProspektaSection({ lang, t, onOpenContact, onAskAi }) {
   return (
     <section
       id="prospekta"
+      data-proactive-section="Prospekta B2B"
       className="scroll-mt-20 border-b border-slate-200/80 bg-white py-18 sm:py-22 dark:border-slate-800/80 dark:bg-[#0b110f]"
     >
       <div className="mx-auto max-w-7xl px-4 lg:px-6">
@@ -60,12 +61,14 @@ export default function ProspektaSection({ lang, t, onOpenContact, onAskAi }) {
                   type="button"
                   id="prospekta-ai-btn"
                   onClick={() =>
-                    onAskAi(
-                      lang === 'es'
-                        ? 'Quiero cotizar una base de datos verificada de tomadores de decisión con Prospekta B2B.'
-                        : 'I would like a quote for a verified B2B decision-maker database using Prospekta B2B.',
-                      'Prospekta B2B'
-                    )
+                    onAskAi({
+                      service: 'Prospekta B2B & Inteligencia Comercial',
+                      section: 'Prospekta B2B',
+                      proactiveMessage:
+                        lang === 'es'
+                          ? 'Veo que te interesa Prospekta B2B. ¿Qué países, sectores o cargos de tomadores de decisión te gustaría prospectar para armar tu cotización?'
+                          : 'I see you are interested in Prospekta B2B. Which countries, industries, or executive roles would you like to target for your quote?',
+                    })
                   }
                   className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-white/20 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/15"
                 >

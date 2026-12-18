@@ -8,6 +8,9 @@ export default function LeadForm({
   lang,
   t,
   initialService = '',
+  customServiceOptions = null,
+  serviceFieldLabel = '',
+  seccion = 'Contacto / Demo',
   idPrefix = 'lead',
 }) {
   const [nombre, setNombre] = useState('')
@@ -27,7 +30,10 @@ export default function LeadForm({
     }
   }, [initialService])
 
-  const baseOptions = SERVICES.map((s) => s.title[lang])
+  const baseOptions =
+    Array.isArray(customServiceOptions) && customServiceOptions.length > 0
+      ? customServiceOptions
+      : SERVICES.map((s) => s.title[lang])
   const serviceOptions =
     initialService && !baseOptions.includes(initialService)
       ? [initialService, ...baseOptions]
@@ -53,7 +59,7 @@ export default function LeadForm({
         servicio: servicio || otherLabel,
         que_vende: mensaje,
         idioma: lang,
-        seccion: 'Contacto / Demo',
+        seccion,
       })
 
       if (res && res.ok) {
@@ -167,7 +173,7 @@ export default function LeadForm({
 
       <div>
         <label htmlFor={`${idPrefix}-service`} className={labelClass}>
-          {t.form.serviceLabel}
+          {serviceFieldLabel || t.form.serviceLabel}
         </label>
         <select
           id={`${idPrefix}-service`}
