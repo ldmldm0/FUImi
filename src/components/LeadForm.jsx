@@ -27,7 +27,11 @@ export default function LeadForm({
     }
   }, [initialService])
 
-  const serviceOptions = SERVICES.map((s) => s.title[lang])
+  const baseOptions = SERVICES.map((s) => s.title[lang])
+  const serviceOptions =
+    initialService && !baseOptions.includes(initialService)
+      ? [initialService, ...baseOptions]
+      : baseOptions
   const otherLabel = lang === 'es' ? 'Varias soluciones / Asesoría integral' : 'Multiple solutions / Full advisory'
 
   async function handleSubmit(e) {

@@ -1,13 +1,24 @@
 import { Phone, Mail, MapPin } from 'lucide-react'
 import { CONTACT_INFO } from '../data/translations'
 
-export default function Footer({ t, onOpenContact }) {
+export default function Footer({ t, onOpenContact, onOpenServiceModal }) {
+  const quickServices = [
+    { id: 'footer-srv-call-center', label: t.footer.quickServices.callCenter, type: 'scroll', target: '#call-center' },
+    { id: 'footer-srv-chat-multiagente', label: t.footer.quickServices.chatMultiagente, type: 'modal', serviceId: 'chat-multiagente' },
+    { id: 'footer-srv-chatbot', label: t.footer.quickServices.chatbot, type: 'modal', serviceId: 'agentes-ia-chatbots' },
+    { id: 'footer-srv-llamadas-ia', label: t.footer.quickServices.llamadasIa, type: 'modal', serviceId: 'llamadas-ia-auditoria' },
+    { id: 'footer-srv-mensajeria-masiva', label: t.footer.quickServices.mensajeriaMasiva, type: 'modal', serviceId: 'mensajeria-masiva' },
+    { id: 'footer-srv-b2b', label: t.footer.quickServices.b2b, type: 'scroll', target: '#prospekta' },
+    { id: 'footer-srv-crm', label: t.footer.quickServices.crmPersonalizado, type: 'modal', serviceId: 'crms-automatizaciones' },
+    { id: 'footer-srv-blog', label: t.footer.quickServices.blog, type: 'scroll', target: '#blog' },
+  ]
+
   return (
     <footer className="bg-[#1e3a2f] text-slate-200 dark:bg-[#070c0a] dark:border-t dark:border-slate-800/80">
       <div className="mx-auto max-w-7xl px-4 pt-14 pb-24 lg:px-6">
-        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-12">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.35fr_1.15fr_0.8fr_0.95fr_1.2fr] lg:gap-8">
           {/* Brand column */}
-          <div className="lg:col-span-4">
+          <div className="sm:col-span-2 lg:col-span-1">
             <a
               href="#inicio"
               className="inline-flex items-center rounded-lg bg-white/95 px-3 py-1.5"
@@ -24,7 +35,7 @@ export default function Footer({ t, onOpenContact }) {
             </p>
 
             {/* Social links */}
-            <div className="mt-5 flex items-center gap-3">
+            <div className="mt-5 flex flex-wrap items-center gap-2.5">
               <a
                 href={CONTACT_INFO.social.facebook}
                 target="_blank"
@@ -52,8 +63,39 @@ export default function Footer({ t, onOpenContact }) {
             </div>
           </div>
 
+          {/* Quick-Access Services column (in-page scroll or informative modal) */}
+          <div>
+            <h3 className="font-display text-sm font-bold text-white">
+              {t.footer.servicesTitle}
+            </h3>
+            <ul className="mt-4 space-y-2.5 text-sm text-slate-300">
+              {quickServices.map((item) => (
+                <li key={item.id}>
+                  {item.type === 'scroll' ? (
+                    <a
+                      id={item.id}
+                      href={item.target}
+                      className="transition-colors hover:text-[#99c047]"
+                    >
+                      {item.label}
+                    </a>
+                  ) : (
+                    <button
+                      id={item.id}
+                      type="button"
+                      onClick={() => onOpenServiceModal(item.serviceId)}
+                      className="cursor-pointer text-left transition-colors hover:text-[#99c047]"
+                    >
+                      {item.label}
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+
           {/* Company links */}
-          <div className="lg:col-span-2">
+          <div>
             <h3 className="font-display text-sm font-bold text-white">
               {t.footer.companyTitle}
             </h3>
@@ -64,18 +106,13 @@ export default function Footer({ t, onOpenContact }) {
                 </a>
               </li>
               <li>
-                <a href="#prospekta" className="transition-colors hover:text-[#99c047]">
-                  {t.nav.b2b}
-                </a>
-              </li>
-              <li>
                 <a href="#clientes" className="transition-colors hover:text-[#99c047]">
                   {t.nav.clients}
                 </a>
               </li>
               <li>
-                <a href="#blog" className="transition-colors hover:text-[#99c047]">
-                  {t.nav.blog}
+                <a href="#testimonios" className="transition-colors hover:text-[#99c047]">
+                  {t.nav.testimonials}
                 </a>
               </li>
               <li>
@@ -90,8 +127,8 @@ export default function Footer({ t, onOpenContact }) {
             </ul>
           </div>
 
-          {/* Legal links */}
-          <div className="lg:col-span-3">
+          {/* Enlaces (Legal) */}
+          <div>
             <h3 className="font-display text-sm font-bold text-white">
               {t.footer.legalTitle}
             </h3>
@@ -120,7 +157,7 @@ export default function Footer({ t, onOpenContact }) {
           </div>
 
           {/* Real contact info */}
-          <div className="lg:col-span-3">
+          <div>
             <h3 className="font-display text-sm font-bold text-white">
               {t.footer.contactTitle}
             </h3>

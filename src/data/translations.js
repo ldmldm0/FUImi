@@ -75,6 +75,16 @@ export const TRANSLATIONS = {
       modalCtaAi: 'Consultar con IA',
       close: 'Cerrar',
     },
+    callCenter: {
+      eyebrow: 'Call Center Inbound & Outbound',
+      title: '8 líneas especializadas de gestión telefónica corporativa',
+      subtitle:
+        'Atendemos llamadas entrantes y salientes con asesores entrenados, guiones a la medida y reportes ejecutivos para cada objetivo de tu operación.',
+      clickHint: 'Haz clic en cualquier tarjeta para ver el detalle y beneficios clave',
+      viewDetail: 'Ver detalle',
+      benefitsTitle: 'Beneficios clave',
+      requestInfo: 'Solicitar información',
+    },
     prospekta: {
       eyebrow: 'Inteligencia Comercial B2B',
       title: 'Prospekta B2B: llega directo a los tomadores de decisión verificados',
@@ -167,8 +177,9 @@ export const TRANSLATIONS = {
     footer: {
       description:
         'Optimizamos los procesos de contacto efectivo con clientes y usuarios mediante Chat Multiagente, Agentes de IA 24/7, Llamadas y Auditoría con IA, Prospekta B2B, CRMs a la medida, Call Center y Mensajería Masiva.',
+      servicesTitle: 'Servicios',
       companyTitle: 'Compañía',
-      legalTitle: 'Legal',
+      legalTitle: 'Enlaces',
       contactTitle: 'Información',
       privacy: 'Política de privacidad',
       terms: 'Términos y Condiciones',
@@ -176,6 +187,16 @@ export const TRANSLATIONS = {
       emailLabel: 'Email',
       locationLabel: 'Ubicación',
       copyright: '© 2021–2026 Fiumi Connect. Todos los derechos reservados.',
+      quickServices: {
+        callCenter: 'Call Center',
+        chatMultiagente: 'Chat Multiagente',
+        chatbot: 'Chatbot',
+        llamadasIa: 'Llamadas con IA',
+        mensajeriaMasiva: 'Mensajería masiva',
+        b2b: 'B2B (Prospekta B2B)',
+        crmPersonalizado: 'CRM Personalizado',
+        blog: 'Blog',
+      },
     },
     widgets: {
       whatsappLabel: 'WhatsApp directo',
@@ -259,6 +280,16 @@ export const TRANSLATIONS = {
       modalCtaDemo: 'Request a demo for this solution',
       modalCtaAi: 'Ask AI Assistant',
       close: 'Close',
+    },
+    callCenter: {
+      eyebrow: 'Inbound & Outbound Call Center',
+      title: '8 specialized enterprise voice operation lines',
+      subtitle:
+        'We handle inbound and outbound phone campaigns with trained advisors, custom scripts, and executive reporting for every operational goal.',
+      clickHint: 'Click any card to view full details and key benefits',
+      viewDetail: 'View details',
+      benefitsTitle: 'Key benefits',
+      requestInfo: 'Request information',
     },
     prospekta: {
       eyebrow: 'B2B Commercial Intelligence',
@@ -352,8 +383,9 @@ export const TRANSLATIONS = {
     footer: {
       description:
         'We optimize effective enterprise communication through Multi-Agent Chat, 24/7 AI Agents, AI Voice & Call Quality Auditing, Prospekta B2B, Custom CRMs, Call Center BPO, and Bulk Messaging.',
+      servicesTitle: 'Services',
       companyTitle: 'Company',
-      legalTitle: 'Legal',
+      legalTitle: 'Links',
       contactTitle: 'Contact',
       privacy: 'Privacy Policy',
       terms: 'Terms & Conditions',
@@ -361,6 +393,16 @@ export const TRANSLATIONS = {
       emailLabel: 'Email',
       locationLabel: 'Location',
       copyright: '© 2021–2026 Fiumi Connect. All rights reserved.',
+      quickServices: {
+        callCenter: 'Call Center',
+        chatMultiagente: 'Multi-Agent Chat',
+        chatbot: 'Chatbot',
+        llamadasIa: 'AI Voice Calls',
+        mensajeriaMasiva: 'Bulk Messaging',
+        b2b: 'B2B (Prospekta B2B)',
+        crmPersonalizado: 'Custom CRM',
+        blog: 'Blog',
+      },
     },
     widgets: {
       whatsappLabel: 'Direct WhatsApp',

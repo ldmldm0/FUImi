@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react'
 import { TRANSLATIONS } from './data/translations'
+import { SERVICES } from './data/services'
 import Header from './components/Header'
 import Hero from './components/Hero'
 import ServicesSection from './components/ServicesSection'
 import ServiceDetailModal from './components/ServiceDetailModal'
+import CallCenterSection from './components/CallCenterSection'
+import CallCenterModal from './components/CallCenterModal'
 import ProspektaSection from './components/ProspektaSection'
 import ClientsCarousel from './components/ClientsCarousel'
 import TestimonialsSection from './components/TestimonialsSection'
@@ -32,9 +35,11 @@ export default function App() {
   const [lang, setLang] = useState('es')
 
   const [selectedService, setSelectedService] = useState(null)
+  const [selectedCallCenterItem, setSelectedCallCenterItem] = useState(null)
   const [selectedPost, setSelectedPost] = useState(null)
   const [contactModalOpen, setContactModalOpen] = useState(false)
   const [contactInitialService, setContactInitialService] = useState('')
+  const [footerFormService, setFooterFormService] = useState('')
 
   const [chatOpen, setChatOpen] = useState(false)
   const [pendingPrompt, setPendingPrompt] = useState(null)
@@ -68,6 +73,28 @@ export default function App() {
     setContactModalOpen(true)
   }
 
+  function handleCallCenterRequestInfo(serviceLabel) {
+    setSelectedCallCenterItem(null)
+    setFooterFormService(serviceLabel)
+    requestAnimationFrame(() => {
+      const contactEl = document.getElementById('contacto')
+      if (contactEl) {
+        contactEl.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      }
+      setTimeout(() => {
+        const nameInput = document.getElementById('footer-lead-name')
+        if (nameInput) nameInput.focus({ preventScroll: true })
+      }, 450)
+    })
+  }
+
+  function handleOpenServiceById(serviceId) {
+    const found = SERVICES.find((s) => s.id === serviceId)
+    if (found) {
+      setSelectedService(found)
+    }
+  }
+
   function triggerAskAi(promptText, sectionName = 'General') {
     setPendingPrompt({ text: promptText, section: sectionName })
     setChatOpen(true)
@@ -99,6 +126,12 @@ export default function App() {
           onAskAi={triggerAskAi}
         />
 
+        <CallCenterSection
+          lang={lang}
+          t={t}
+          onSelectCallCenterService={setSelectedCallCenterItem}
+        />
+
         <ProspektaSection
           lang={lang}
           t={t}
@@ -112,10 +145,18 @@ export default function App() {
 
         <BlogSection lang={lang} t={t} onSelectPost={setSelectedPost} />
 
-        <ContactSection lang={lang} t={t} />
+        <ContactSection
+          lang={lang}
+          t={t}
+          initialService={footerFormService}
+        />
       </main>
 
-      <Footer t={t} onOpenContact={openContactModal} />
+      <Footer
+        t={t}
+        onOpenContact={openContactModal}
+        onOpenServiceModal={handleOpenServiceById}
+      />
 
       {/* Modals */}
       <ServiceDetailModal
@@ -124,6 +165,15 @@ export default function App() {
         t={t}
         onClose={() => setSelectedService(null)}
         onOpenContact={openContactModal}
+        onAskAi={triggerAskAi}
+      />
+
+      <CallCenterModal
+        item={selectedCallCenterItem}
+        lang={lang}
+        t={t}
+        onClose={() => setSelectedCallCenterItem(null)}
+        onRequestInfo={handleCallCenterRequestInfo}
         onAskAi={triggerAskAi}
       />
 

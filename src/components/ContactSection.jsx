@@ -2,7 +2,7 @@ import { Phone, Mail, MapPin, MessageCircle } from 'lucide-react'
 import { CONTACT_INFO } from '../data/translations'
 import LeadForm from './LeadForm'
 
-export default function ContactSection({ lang, t }) {
+export default function ContactSection({ lang, t, initialService = '' }) {
   return (
     <section
       id="contacto"
@@ -95,7 +95,12 @@ export default function ContactSection({ lang, t }) {
                 {t.contactSection.formTitle}
               </h3>
               <div className="mt-5">
-                <LeadForm lang={lang} t={t} idPrefix="footer-lead" />
+                <LeadForm
+                  lang={lang}
+                  t={t}
+                  initialService={initialService}
+                  idPrefix="footer-lead"
+                />
               </div>
             </div>
           </div>
