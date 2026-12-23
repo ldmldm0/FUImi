@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { TRANSLATIONS } from './data/translations'
 import { SERVICES } from './data/services'
-import { parseHashRoute, navigateToRoute, PLACEHOLDER_ROUTES } from './utils/router'
+import { parseHashRoute, navigateToRoute } from './utils/router'
 import Header from './components/Header'
 import Hero from './components/Hero'
 import ServicesSection from './components/ServicesSection'
@@ -24,9 +24,11 @@ import ChatbotPage from './pages/ChatbotPage'
 import ChatMultiagentePage from './pages/ChatMultiagentePage'
 import MensajeriaPage from './pages/MensajeriaPage'
 import B2BPage from './pages/B2BPage'
+import LlamadasIAPage from './pages/LlamadasIAPage'
+import CRMPage from './pages/CRMPage'
+import AppsWebPage from './pages/AppsWebPage'
 import BlogPage from './pages/BlogPage'
 import BlogArticlePage from './pages/BlogArticlePage'
-import ComingSoonPage from './pages/ComingSoonPage'
 
 const THEME_STORAGE_KEY = 'fiumi_theme_v1'
 
@@ -52,7 +54,7 @@ export default function App() {
   const [selectedService, setSelectedService] = useState(null)
   const [selectedCallCenterItem, setSelectedCallCenterItem] = useState(null)
   const [selectedChatbotItem, setSelectedChatbotItem] = useState(null)
-  const [selectedPhase2Item, setSelectedPhase2Item] = useState(null)
+  const [selectedDetailItem, setSelectedDetailItem] = useState(null)
   const [selectedPost, setSelectedPost] = useState(null)
 
   const [contactModalOpen, setContactModalOpen] = useState(false)
@@ -61,6 +63,7 @@ export default function App() {
   const [callCenterFormService, setCallCenterFormService] = useState('')
   const [chatbotFormService, setChatbotFormService] = useState('')
   const [mensajeriaFormService, setMensajeriaFormService] = useState('')
+  const [llamadasFormService, setLlamadasFormService] = useState('')
   const [blogInitialTag, setBlogInitialTag] = useState('')
 
   const [chatOpen, setChatOpen] = useState(false)
@@ -137,28 +140,25 @@ export default function App() {
     setContactModalOpen(true)
   }
 
+  function scrollToPageForm(sectionId, inputId) {
+    requestAnimationFrame(() => {
+      const formEl = document.getElementById(sectionId)
+      if (formEl) formEl.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      setTimeout(() => {
+        const nameInput = document.getElementById(inputId)
+        if (nameInput) nameInput.focus({ preventScroll: true })
+      }, 420)
+    })
+  }
+
   function handleCallCenterRequestInfo(shortServiceName, fullServiceLabel) {
     setSelectedCallCenterItem(null)
     if (route.path === '/call-center') {
       setCallCenterFormService(shortServiceName)
-      requestAnimationFrame(() => {
-        const formEl = document.getElementById('callcenter-contact-form')
-        if (formEl) formEl.scrollIntoView({ behavior: 'smooth', block: 'start' })
-        setTimeout(() => {
-          const nameInput = document.getElementById('callcenter-lead-name')
-          if (nameInput) nameInput.focus({ preventScroll: true })
-        }, 420)
-      })
+      scrollToPageForm('callcenter-contact-form', 'callcenter-lead-name')
     } else {
       setFooterFormService(fullServiceLabel)
-      requestAnimationFrame(() => {
-        const contactEl = document.getElementById('contacto')
-        if (contactEl) contactEl.scrollIntoView({ behavior: 'smooth', block: 'start' })
-        setTimeout(() => {
-          const nameInput = document.getElementById('footer-lead-name')
-          if (nameInput) nameInput.focus({ preventScroll: true })
-        }, 420)
-      })
+      scrollToPageForm('contacto', 'footer-lead-name')
     }
   }
 
@@ -166,49 +166,28 @@ export default function App() {
     setSelectedChatbotItem(null)
     if (route.path === '/chatbot') {
       setChatbotFormService(botName)
-      requestAnimationFrame(() => {
-        const formEl = document.getElementById('chatbot-contact-form')
-        if (formEl) formEl.scrollIntoView({ behavior: 'smooth', block: 'start' })
-        setTimeout(() => {
-          const nameInput = document.getElementById('chatbot-lead-name')
-          if (nameInput) nameInput.focus({ preventScroll: true })
-        }, 420)
-      })
+      scrollToPageForm('chatbot-contact-form', 'chatbot-lead-name')
     } else {
       openContactModal(botName)
     }
   }
 
-  function handlePhase2RequestInfo(serviceLabel) {
-    setSelectedPhase2Item(null)
+  function handleDetailModalRequestInfo(serviceLabel) {
+    setSelectedDetailItem(null)
     if (route.path === '/mensajeria') {
       setMensajeriaFormService(serviceLabel)
-      requestAnimationFrame(() => {
-        const formEl = document.getElementById('mensajeria-contact-form')
-        if (formEl) formEl.scrollIntoView({ behavior: 'smooth', block: 'start' })
-        setTimeout(() => {
-          const nameInput = document.getElementById('mensajeria-lead-name')
-          if (nameInput) nameInput.focus({ preventScroll: true })
-        }, 420)
-      })
+      scrollToPageForm('mensajeria-contact-form', 'mensajeria-lead-name')
     } else if (route.path === '/chat-multiagente') {
-      requestAnimationFrame(() => {
-        const formEl = document.getElementById('chat-contact-form')
-        if (formEl) formEl.scrollIntoView({ behavior: 'smooth', block: 'start' })
-        setTimeout(() => {
-          const nameInput = document.getElementById('chat-lead-name')
-          if (nameInput) nameInput.focus({ preventScroll: true })
-        }, 420)
-      })
+      scrollToPageForm('chat-contact-form', 'chat-lead-name')
     } else if (route.path === '/b2b') {
-      requestAnimationFrame(() => {
-        const formEl = document.getElementById('b2b-contact-form')
-        if (formEl) formEl.scrollIntoView({ behavior: 'smooth', block: 'start' })
-        setTimeout(() => {
-          const nameInput = document.getElementById('b2b-lead-name')
-          if (nameInput) nameInput.focus({ preventScroll: true })
-        }, 420)
-      })
+      scrollToPageForm('b2b-contact-form', 'b2b-lead-name')
+    } else if (route.path === '/llamadas-ia') {
+      setLlamadasFormService(serviceLabel)
+      scrollToPageForm('llamadas-contact-form', 'llamadas-lead-name')
+    } else if (route.path === '/crm') {
+      scrollToPageForm('crm-contact-form', 'crm-lead-name')
+    } else if (route.path === '/apps-web') {
+      scrollToPageForm('appsweb-contact-form', 'appsweb-lead-name')
     } else {
       openContactModal(serviceLabel)
     }
@@ -238,8 +217,6 @@ export default function App() {
     }
     setChatOpen(true)
   }
-
-  const isPlaceholderRoute = Boolean(PLACEHOLDER_ROUTES[route.path])
 
   return (
     <div className="min-h-screen bg-white text-slate-900 transition-colors dark:bg-[#0b110f] dark:text-slate-100">
@@ -316,6 +293,16 @@ export default function App() {
           />
         )}
 
+        {route.path === '/chat-multiagente' && (
+          <ChatMultiagentePage
+            lang={lang}
+            t={t}
+            onNavigate={handleNavigate}
+            onSelectPhase2Item={setSelectedDetailItem}
+            onAskAi={triggerAskAi}
+          />
+        )}
+
         {route.path === '/chatbot' && (
           <ChatbotPage
             lang={lang}
@@ -327,13 +314,14 @@ export default function App() {
           />
         )}
 
-        {route.path === '/chat-multiagente' && (
-          <ChatMultiagentePage
+        {route.path === '/llamadas-ia' && (
+          <LlamadasIAPage
             lang={lang}
             t={t}
             onNavigate={handleNavigate}
-            onSelectPhase2Item={setSelectedPhase2Item}
+            onSelectDetailItem={setSelectedDetailItem}
             onAskAi={triggerAskAi}
+            preselectedCase={llamadasFormService}
           />
         )}
 
@@ -342,7 +330,7 @@ export default function App() {
             lang={lang}
             t={t}
             onNavigate={handleNavigate}
-            onSelectPhase2Item={setSelectedPhase2Item}
+            onSelectPhase2Item={setSelectedDetailItem}
             onAskAi={triggerAskAi}
             preselectedChannel={mensajeriaFormService}
           />
@@ -353,7 +341,27 @@ export default function App() {
             lang={lang}
             t={t}
             onNavigate={handleNavigate}
-            onSelectPhase2Item={setSelectedPhase2Item}
+            onSelectPhase2Item={setSelectedDetailItem}
+            onAskAi={triggerAskAi}
+          />
+        )}
+
+        {route.path === '/crm' && (
+          <CRMPage
+            lang={lang}
+            t={t}
+            onNavigate={handleNavigate}
+            onSelectDetailItem={setSelectedDetailItem}
+            onAskAi={triggerAskAi}
+          />
+        )}
+
+        {route.path === '/apps-web' && (
+          <AppsWebPage
+            lang={lang}
+            t={t}
+            onNavigate={handleNavigate}
+            onSelectDetailItem={setSelectedDetailItem}
             onAskAi={triggerAskAi}
           />
         )}
@@ -377,17 +385,6 @@ export default function App() {
             onSelectTagFilter={handleSelectBlogTag}
             onAskAi={triggerAskAi}
             onOpenContact={openContactModal}
-          />
-        )}
-
-        {isPlaceholderRoute && (
-          <ComingSoonPage
-            routePath={route.path}
-            lang={lang}
-            t={t}
-            onNavigate={handleNavigate}
-            onOpenContact={openContactModal}
-            onAskAi={triggerAskAi}
           />
         )}
       </main>
@@ -433,12 +430,12 @@ export default function App() {
       />
 
       <Phase2DetailModal
-        item={selectedPhase2Item}
+        item={selectedDetailItem}
         lang={lang}
         t={t}
         currentRoute={route.path}
-        onClose={() => setSelectedPhase2Item(null)}
-        onRequestInfo={handlePhase2RequestInfo}
+        onClose={() => setSelectedDetailItem(null)}
+        onRequestInfo={handleDetailModalRequestInfo}
         onAskAi={triggerAskAi}
         onNavigate={handleNavigate}
       />

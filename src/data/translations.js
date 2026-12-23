@@ -142,7 +142,6 @@ export const TRANSLATIONS = {
       readArticle: 'Leer artículo',
       askAiTopic: 'Consultar este tema con IA',
       requestAdvice: 'Solicitar asesoría',
-      sourceLink: 'Ver publicación original',
     },
     contactSection: {
       eyebrow: 'Hablemos de tu operación',
@@ -357,7 +356,6 @@ export const TRANSLATIONS = {
       readArticle: 'Read article',
       askAiTopic: 'Discuss this topic with AI',
       requestAdvice: 'Request consultation',
-      sourceLink: 'View original post',
     },
     contactSection: {
       eyebrow: 'Let’s talk operations',

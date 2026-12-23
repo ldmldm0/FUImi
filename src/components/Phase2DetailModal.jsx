@@ -13,6 +13,12 @@ import {
   SearchCheck,
   PhoneCall,
   ShieldCheck,
+  Headphones,
+  Wrench,
+  CalendarHeart,
+  CalendarCheck,
+  Filter,
+  Wallet,
 } from 'lucide-react'
 
 const ICON_MAP = {
@@ -25,6 +31,12 @@ const ICON_MAP = {
   'search-check': SearchCheck,
   'phone-call': PhoneCall,
   'shield-check': ShieldCheck,
+  headphones: Headphones,
+  wrench: Wrench,
+  'calendar-heart': CalendarHeart,
+  'calendar-check': CalendarCheck,
+  filter: Filter,
+  wallet: Wallet,
 }
 
 export default function Phase2DetailModal({

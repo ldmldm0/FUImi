@@ -1,7 +1,6 @@
 /**
  * Enrutamiento interno por hash para Fiumi Connect (100% compatible con GitHub Pages y cPanel).
- * FASE 1 activas: '/', '/call-center', '/chatbot', '/blog', '/blog/:slug'
- * Fases siguientes listas: '/chat-multiagente', '/llamadas-ia', '/mensajeria', '/b2b', '/crm', '/apps-web'
+ * Todas las 10 rutas principales + /blog/:slug están 100% completas y activas (Fases 1, 2 y 3).
  */
 
 export const SERVICE_ID_TO_ROUTE = {
@@ -15,47 +14,17 @@ export const SERVICE_ID_TO_ROUTE = {
   'apps-web': '/apps-web',
 }
 
-export const PLACEHOLDER_ROUTES = {
-  '/llamadas-ia': {
-    serviceId: 'llamadas-ia-auditoria',
-    phase: { es: 'Fase 3 · Módulo ampliado', en: 'Phase 3 · Extended module' },
-    title: { es: 'Llamadas con IA & Auditoría de Calidad', en: 'AI Voice Calls & Quality Auditing' },
-    subtitle: {
-      es: 'Agentes de voz automatizados y plataforma de auditoría inteligente del 100% de las llamadas con análisis de guion, sentimiento y KPIs.',
-      en: 'Automated AI voice agents and 100% AI call quality auditing covering script adherence, caller sentiment, and KPIs.',
-    },
-  },
-  '/crm': {
-    serviceId: 'crms-automatizaciones',
-    phase: { es: 'Fase 3 · Módulo ampliado', en: 'Phase 3 · Extended module' },
-    title: { es: 'CRMs Personalizados & Automatizaciones', en: 'Custom CRMs & Workflow Automation' },
-    subtitle: {
-      es: 'Desarrollo de CRMs propios conectados con WhatsApp API, webhooks, formularios web y reportes gerenciales a la medida.',
-      en: 'Custom CRMs built around your exact sales & operations workflows with WhatsApp API, webhooks, and live reporting.',
-    },
-  },
-  '/apps-web': {
-    serviceId: 'crms-automatizaciones',
-    phase: { es: 'Fase 3 · Módulo ampliado', en: 'Phase 3 · Extended module' },
-    title: { es: 'Apps Web & Plataformas Corporativas a la Medida', en: 'Custom Web Apps & Enterprise Portals' },
-    subtitle: {
-      es: 'Desarrollo de aplicaciones web B2B, portales de autogestión, tableros operativos e integraciones con APIs e Inteligencia Artificial.',
-      en: 'Bespoke B2B web applications, self-service customer portals, operational dashboards, and AI/API integrations.',
-    },
-  },
-}
-
 const VALID_STATIC_ROUTES = new Set([
   '/',
   '/call-center',
-  '/chatbot',
-  '/blog',
   '/chat-multiagente',
+  '/chatbot',
   '/llamadas-ia',
   '/mensajeria',
   '/b2b',
   '/crm',
   '/apps-web',
+  '/blog',
 ])
 
 export function parseHashRoute(hashStr = '') {
@@ -65,7 +34,6 @@ export function parseHashRoute(hashStr = '') {
     return { path: '/', blogSlug: null, sectionAnchor: null }
   }
 
-  // Handle subpage routes: #/call-center, #/blog/slug
   if (raw.startsWith('/')) {
     const [pathPart] = raw.split('?')
     const cleanPath = pathPart.replace(/\/+$/, '') || '/'

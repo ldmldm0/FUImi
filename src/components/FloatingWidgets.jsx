@@ -68,6 +68,36 @@ function getProactiveCopyForContext(routePath, sectionName, lang) {
           : 'Looking for B2B decision-makers with verified corporate emails? Share your target country, industry, and seniority to explore Prospekta B2B.',
     }
   }
+  if (routePath === '/llamadas-ia' || sectionName === 'Casos de Uso Llamadas IA') {
+    return {
+      section: sectionName || 'Llamadas IA',
+      service: 'Llamadas con IA & Auditoría de Calidad',
+      message:
+        lang === 'es'
+          ? '¿Te gustaría escuchar cómo automatizamos llamadas Inbound/Outbound con IA o auditar el 100% de tu operación con análisis de sentimiento y guion?'
+          : 'Would you like to explore automated Inbound/Outbound AI voice calls or 100% AI call quality auditing with sentiment and script scoring?',
+    }
+  }
+  if (routePath === '/crm' || sectionName === 'Demo Interactiva CRM') {
+    return {
+      section: sectionName || 'CRM Personalizado',
+      service: 'CRM Personalizado',
+      message:
+        lang === 'es'
+          ? '¿Quieres operar Kanban, bandeja omnicanal (Chatwoot + n8n) y plantillas oficiales de WhatsApp desde un solo CRM a medida? Cuéntame tu proceso comercial.'
+          : 'Want Kanban pipelines, an embedded omnichannel inbox (Chatwoot + n8n), and official WhatsApp templates inside one custom CRM? Tell me about your workflow.',
+    }
+  }
+  if (routePath === '/apps-web' || sectionName === 'Casos Apps Web') {
+    return {
+      section: sectionName || 'Apps Web',
+      service: 'Desarrollo de Aplicaciones Web',
+      message:
+        lang === 'es'
+          ? '¿Planeas construir un portal de clientes, un panel administrativo interno o una app web conectada a n8n y tu base de datos? Cuéntame tu idea.'
+          : 'Planning a customer portal, internal admin dashboard, or custom web app connected to n8n and your database? Share your goal and I will help scope it.',
+    }
+  }
   return null
 }
 
