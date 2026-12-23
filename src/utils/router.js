@@ -16,45 +16,18 @@ export const SERVICE_ID_TO_ROUTE = {
 }
 
 export const PLACEHOLDER_ROUTES = {
-  '/chat-multiagente': {
-    serviceId: 'chat-multiagente',
-    phase: { es: 'Próxima fase · Módulo ampliado', en: 'Upcoming phase · Extended module' },
-    title: { es: 'Chat Multiagente', en: 'Multi-Agent Chat' },
-    subtitle: {
-      es: 'Centralización multicanal de WhatsApp oficial y convencional con distribución automática de carga y tablero de supervisor en tiempo real.',
-      en: 'Omnichannel centralization of official and conventional WhatsApp with automatic load balancing and live supervisor dashboards.',
-    },
-  },
   '/llamadas-ia': {
     serviceId: 'llamadas-ia-auditoria',
-    phase: { es: 'Próxima fase · Módulo ampliado', en: 'Upcoming phase · Extended module' },
+    phase: { es: 'Fase 3 · Módulo ampliado', en: 'Phase 3 · Extended module' },
     title: { es: 'Llamadas con IA & Auditoría de Calidad', en: 'AI Voice Calls & Quality Auditing' },
     subtitle: {
       es: 'Agentes de voz automatizados y plataforma de auditoría inteligente del 100% de las llamadas con análisis de guion, sentimiento y KPIs.',
       en: 'Automated AI voice agents and 100% AI call quality auditing covering script adherence, caller sentiment, and KPIs.',
     },
   },
-  '/mensajeria': {
-    serviceId: 'mensajeria-masiva',
-    phase: { es: 'Próxima fase · Módulo ampliado', en: 'Upcoming phase · Extended module' },
-    title: { es: 'Mensajería Masiva (SMS, Audios y Email)', en: 'Enterprise Bulk Messaging (SMS, Voice & Email)' },
-    subtitle: {
-      es: 'Envíos inmediatos o programados de SMS masivos, Audios Masivos automatizados y E-mail Masivo con diseño HTML.',
-      en: 'Immediate or scheduled Bulk SMS, Automated Voice Drops, and Bulk HTML Email campaigns.',
-    },
-  },
-  '/b2b': {
-    serviceId: 'prospekta-b2b',
-    phase: { es: 'Próxima fase · Módulo ampliado', en: 'Upcoming phase · Extended module' },
-    title: { es: 'Prospekta B2B & Inteligencia Comercial', en: 'Prospekta B2B & Commercial Intelligence' },
-    subtitle: {
-      es: 'Bases de datos de tomadores de decisión B2B investigadas, validadas telefónicamente y con correos corporativos verificados.',
-      en: 'Researched, phone-confirmed B2B decision-maker databases with technically verified corporate emails.',
-    },
-  },
   '/crm': {
     serviceId: 'crms-automatizaciones',
-    phase: { es: 'Próxima fase · Módulo ampliado', en: 'Upcoming phase · Extended module' },
+    phase: { es: 'Fase 3 · Módulo ampliado', en: 'Phase 3 · Extended module' },
     title: { es: 'CRMs Personalizados & Automatizaciones', en: 'Custom CRMs & Workflow Automation' },
     subtitle: {
       es: 'Desarrollo de CRMs propios conectados con WhatsApp API, webhooks, formularios web y reportes gerenciales a la medida.',
@@ -63,7 +36,7 @@ export const PLACEHOLDER_ROUTES = {
   },
   '/apps-web': {
     serviceId: 'crms-automatizaciones',
-    phase: { es: 'Próxima fase · Módulo ampliado', en: 'Upcoming phase · Extended module' },
+    phase: { es: 'Fase 3 · Módulo ampliado', en: 'Phase 3 · Extended module' },
     title: { es: 'Apps Web & Plataformas Corporativas a la Medida', en: 'Custom Web Apps & Enterprise Portals' },
     subtitle: {
       es: 'Desarrollo de aplicaciones web B2B, portales de autogestión, tableros operativos e integraciones con APIs e Inteligencia Artificial.',

@@ -4,11 +4,11 @@ import { CONTACT_INFO } from '../data/translations'
 export default function Footer({ t, onOpenContact, onOpenServiceModal, onNavigate }) {
   const quickServices = [
     { id: 'footer-srv-call-center', label: t.footer.quickServices.callCenter, type: 'route', path: '/call-center' },
-    { id: 'footer-srv-chat-multiagente', label: t.footer.quickServices.chatMultiagente, type: 'modal', serviceId: 'chat-multiagente' },
+    { id: 'footer-srv-chat-multiagente', label: t.footer.quickServices.chatMultiagente, type: 'route', path: '/chat-multiagente' },
     { id: 'footer-srv-chatbot', label: t.footer.quickServices.chatbot, type: 'route', path: '/chatbot' },
     { id: 'footer-srv-llamadas-ia', label: t.footer.quickServices.llamadasIa, type: 'modal', serviceId: 'llamadas-ia-auditoria' },
-    { id: 'footer-srv-mensajeria-masiva', label: t.footer.quickServices.mensajeriaMasiva, type: 'modal', serviceId: 'mensajeria-masiva' },
-    { id: 'footer-srv-b2b', label: t.footer.quickServices.b2b, type: 'modal', serviceId: 'prospekta-b2b' },
+    { id: 'footer-srv-mensajeria-masiva', label: t.footer.quickServices.mensajeriaMasiva, type: 'route', path: '/mensajeria' },
+    { id: 'footer-srv-b2b', label: t.footer.quickServices.b2b, type: 'route', path: '/b2b' },
     { id: 'footer-srv-crm', label: t.footer.quickServices.crmPersonalizado, type: 'modal', serviceId: 'crms-automatizaciones' },
     { id: 'footer-srv-blog', label: t.footer.quickServices.blog, type: 'route', path: '/blog' },
   ]

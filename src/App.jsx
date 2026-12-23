@@ -9,6 +9,7 @@ import ServiceDetailModal from './components/ServiceDetailModal'
 import CallCenterSection from './components/CallCenterSection'
 import CallCenterModal from './components/CallCenterModal'
 import ChatbotModal from './components/ChatbotModal'
+import Phase2DetailModal from './components/Phase2DetailModal'
 import ProspektaSection from './components/ProspektaSection'
 import ClientsCarousel from './components/ClientsCarousel'
 import TestimonialsSection from './components/TestimonialsSection'
@@ -20,6 +21,9 @@ import Footer from './components/Footer'
 import FloatingWidgets from './components/FloatingWidgets'
 import CallCenterPage from './pages/CallCenterPage'
 import ChatbotPage from './pages/ChatbotPage'
+import ChatMultiagentePage from './pages/ChatMultiagentePage'
+import MensajeriaPage from './pages/MensajeriaPage'
+import B2BPage from './pages/B2BPage'
 import BlogPage from './pages/BlogPage'
 import BlogArticlePage from './pages/BlogArticlePage'
 import ComingSoonPage from './pages/ComingSoonPage'
@@ -48,6 +52,7 @@ export default function App() {
   const [selectedService, setSelectedService] = useState(null)
   const [selectedCallCenterItem, setSelectedCallCenterItem] = useState(null)
   const [selectedChatbotItem, setSelectedChatbotItem] = useState(null)
+  const [selectedPhase2Item, setSelectedPhase2Item] = useState(null)
   const [selectedPost, setSelectedPost] = useState(null)
 
   const [contactModalOpen, setContactModalOpen] = useState(false)
@@ -55,6 +60,7 @@ export default function App() {
   const [footerFormService, setFooterFormService] = useState('')
   const [callCenterFormService, setCallCenterFormService] = useState('')
   const [chatbotFormService, setChatbotFormService] = useState('')
+  const [mensajeriaFormService, setMensajeriaFormService] = useState('')
   const [blogInitialTag, setBlogInitialTag] = useState('')
 
   const [chatOpen, setChatOpen] = useState(false)
@@ -104,24 +110,27 @@ export default function App() {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))
   }
 
-  const handleNavigate = useCallback((path, sectionAnchor = null) => {
-    if (sectionAnchor) {
-      if (route.path !== '/') {
-        navigateToRoute('/')
-        setTimeout(() => {
+  const handleNavigate = useCallback(
+    (path, sectionAnchor = null) => {
+      if (sectionAnchor) {
+        if (route.path !== '/') {
+          navigateToRoute('/')
+          setTimeout(() => {
+            const el = document.getElementById(sectionAnchor)
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+          }, 120)
+        } else {
           const el = document.getElementById(sectionAnchor)
           if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
-        }, 120)
-      } else {
-        const el = document.getElementById(sectionAnchor)
-        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        }
+        return
       }
-      return
-    }
 
-    navigateToRoute(path)
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-  }, [route.path])
+      navigateToRoute(path)
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    },
+    [route.path]
+  )
 
   function openContactModal(serviceName = '') {
     setContactInitialService(serviceName)
@@ -167,6 +176,41 @@ export default function App() {
       })
     } else {
       openContactModal(botName)
+    }
+  }
+
+  function handlePhase2RequestInfo(serviceLabel) {
+    setSelectedPhase2Item(null)
+    if (route.path === '/mensajeria') {
+      setMensajeriaFormService(serviceLabel)
+      requestAnimationFrame(() => {
+        const formEl = document.getElementById('mensajeria-contact-form')
+        if (formEl) formEl.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        setTimeout(() => {
+          const nameInput = document.getElementById('mensajeria-lead-name')
+          if (nameInput) nameInput.focus({ preventScroll: true })
+        }, 420)
+      })
+    } else if (route.path === '/chat-multiagente') {
+      requestAnimationFrame(() => {
+        const formEl = document.getElementById('chat-contact-form')
+        if (formEl) formEl.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        setTimeout(() => {
+          const nameInput = document.getElementById('chat-lead-name')
+          if (nameInput) nameInput.focus({ preventScroll: true })
+        }, 420)
+      })
+    } else if (route.path === '/b2b') {
+      requestAnimationFrame(() => {
+        const formEl = document.getElementById('b2b-contact-form')
+        if (formEl) formEl.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        setTimeout(() => {
+          const nameInput = document.getElementById('b2b-lead-name')
+          if (nameInput) nameInput.focus({ preventScroll: true })
+        }, 420)
+      })
+    } else {
+      openContactModal(serviceLabel)
     }
   }
 
@@ -239,6 +283,7 @@ export default function App() {
               t={t}
               onOpenContact={openContactModal}
               onAskAi={triggerAskAi}
+              onNavigate={handleNavigate}
             />
 
             <ClientsCarousel t={t} />
@@ -279,6 +324,37 @@ export default function App() {
             onSelectChatbotType={setSelectedChatbotItem}
             onAskAi={triggerAskAi}
             preselectedBot={chatbotFormService}
+          />
+        )}
+
+        {route.path === '/chat-multiagente' && (
+          <ChatMultiagentePage
+            lang={lang}
+            t={t}
+            onNavigate={handleNavigate}
+            onSelectPhase2Item={setSelectedPhase2Item}
+            onAskAi={triggerAskAi}
+          />
+        )}
+
+        {route.path === '/mensajeria' && (
+          <MensajeriaPage
+            lang={lang}
+            t={t}
+            onNavigate={handleNavigate}
+            onSelectPhase2Item={setSelectedPhase2Item}
+            onAskAi={triggerAskAi}
+            preselectedChannel={mensajeriaFormService}
+          />
+        )}
+
+        {route.path === '/b2b' && (
+          <B2BPage
+            lang={lang}
+            t={t}
+            onNavigate={handleNavigate}
+            onSelectPhase2Item={setSelectedPhase2Item}
+            onAskAi={triggerAskAi}
           />
         )}
 
@@ -354,6 +430,17 @@ export default function App() {
         onAskAi={triggerAskAi}
         showFullPageLink={route.path !== '/chatbot'}
         onNavigateDetail={handleNavigate}
+      />
+
+      <Phase2DetailModal
+        item={selectedPhase2Item}
+        lang={lang}
+        t={t}
+        currentRoute={route.path}
+        onClose={() => setSelectedPhase2Item(null)}
+        onRequestInfo={handlePhase2RequestInfo}
+        onAskAi={triggerAskAi}
+        onNavigate={handleNavigate}
       />
 
       <BlogModal

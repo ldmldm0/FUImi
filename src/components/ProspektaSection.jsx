@@ -1,6 +1,6 @@
 import { ArrowRight, Sparkles, Database, CheckCircle2 } from 'lucide-react'
 
-export default function ProspektaSection({ lang, t, onOpenContact, onAskAi }) {
+export default function ProspektaSection({ lang, t, onOpenContact, onAskAi, onNavigate }) {
   return (
     <section
       id="prospekta"
@@ -75,6 +75,17 @@ export default function ProspektaSection({ lang, t, onOpenContact, onAskAi }) {
                   <Sparkles className="h-4 w-4 text-[#99c047]" />
                   <span>{t.prospekta.ctaAi}</span>
                 </button>
+                {onNavigate && (
+                  <button
+                    type="button"
+                    id="prospekta-detail-btn"
+                    onClick={() => onNavigate('/b2b')}
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-white/20 px-4 py-2.5 text-sm font-semibold text-slate-100 transition-colors hover:border-[#99c047] hover:text-[#99c047]"
+                  >
+                    <span>{t.services.viewFullDetail}</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
+                )}
               </div>
             </div>
 

@@ -38,14 +38,34 @@ function getProactiveCopyForContext(routePath, sectionName, lang) {
           : 'Did a Blog guide catch your interest? Ask me how Fiumi Connect implements that framework for B2B teams.',
     }
   }
-  if (sectionName === 'Prospekta B2B') {
+  if (routePath === '/chat-multiagente' || sectionName === 'Pilares Chat Multiagente') {
     return {
-      section: 'Prospekta B2B',
+      section: sectionName || 'Chat Multiagente',
+      service: 'Chat Multiagente',
+      message:
+        lang === 'es'
+          ? '¿Quieres centralizar WhatsApp, Instagram, Facebook y Chat Web en un solo panel? Cuéntame cuántos asesores tienes y te muestro cómo funciona.'
+          : 'Want to centralize WhatsApp, Instagram, Facebook, and Web Chat in one workspace? Tell me your team size and I will share how it works.',
+    }
+  }
+  if (routePath === '/mensajeria' || sectionName === 'Canales Mensajería Masiva') {
+    return {
+      section: sectionName || 'Mensajería Masiva',
+      service: 'Mensajería Masiva',
+      message:
+        lang === 'es'
+          ? '¿Necesitas enviar SMS doble vía, Audios masivos o E-mail Masivo HTML? Puedo ayudarte a elegir el canal ideal y calcular tu campaña.'
+          : 'Planning two-way SMS, automated Mass Voice Drops, or Bulk HTML Email? I can help you pick the right channel and estimate your campaign.',
+    }
+  }
+  if (routePath === '/b2b' || sectionName === 'Prospekta B2B' || sectionName === 'Metodología B2B') {
+    return {
+      section: sectionName || 'Prospekta B2B',
       service: 'Prospekta B2B & Inteligencia Comercial',
       message:
         lang === 'es'
-          ? '¿Buscas bases de datos verificadas de tomadores de decisión B2B? Puedo explicarte cómo validamos cada cargo y correo corporativo.'
-          : 'Looking for verified B2B decision-maker databases? I can explain how we confirm every executive role and corporate email.',
+          ? '¿Buscas tomadores de decisión B2B con correos corporativos verificados? Cuéntame tu país, sector y cargo objetivo para orientarte con Prospekta B2B.'
+          : 'Looking for B2B decision-makers with verified corporate emails? Share your target country, industry, and seniority to explore Prospekta B2B.',
     }
   }
   return null
