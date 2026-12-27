@@ -355,7 +355,7 @@ export default function App() {
             lang={lang}
             t={t}
             onNavigate={handleNavigate}
-            onSelectDetailItem={setSelectedDetailItem}
+            onOpenContact={openContactModal}
             onAskAi={triggerAskAi}
           />
         )}

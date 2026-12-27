@@ -154,7 +154,13 @@ export default function ServiceDetailModal({
               }}
               className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#1e3a2f] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#2d351f] dark:bg-[#7cb342] dark:text-[#0b110f] dark:hover:bg-[#99c047]"
             >
-              <span>{t.services.viewFullDetail}</span>
+              <span>
+                {targetRoute === '/crm'
+                  ? lang === 'es'
+                    ? 'Probar demos'
+                    : 'Try live demos'
+                  : t.services.viewFullDetail}
+              </span>
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
