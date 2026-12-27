@@ -211,11 +211,15 @@ export default function App() {
         proactiveMessage: payloadOrText,
         section: sectionName,
         service: sectionName,
+        openWidget: true,
       })
+      setChatOpen(true)
     } else {
       setPendingPrompt(payloadOrText)
+      if (payloadOrText.openWidget !== false) {
+        setChatOpen(true)
+      }
     }
-    setChatOpen(true)
   }
 
   return (

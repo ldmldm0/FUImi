@@ -1,6 +1,6 @@
 /**
  * Portafolio completo de Fiumi Connect (Servicios actuales + Soluciones de IA & CRM).
- * Cada servicio incluye vista previa para tarjeta y detalle técnico completo para el modal "Ver más".
+ * Lenguaje 100% comercial orientado a resultados B2B, sin jerga técnica interna.
  */
 export const SERVICE_CATEGORIES = [
   { id: 'all', label: { es: 'Todas las soluciones', en: 'All solutions' } },
@@ -14,120 +14,120 @@ export const SERVICES = [
     id: 'chat-multiagente',
     category: 'omnichannel',
     icon: 'messages',
-    badge: { es: 'Omnicanalidad', en: 'Omnichannel' },
+    badge: { es: 'Plataforma Multiagente', en: 'Multi-Agent Platform' },
     title: {
-      es: 'Chat Multiagente',
-      en: 'Multi-Agent Chat',
+      es: 'Plataforma Multiagente & WhatsApp',
+      en: 'Multi-Agent & WhatsApp Platform',
     },
     shortDesc: {
-      es: 'Centraliza conversaciones de WhatsApp oficial/convencional y canales digitales con distribución automática de carga y tablero de supervisor en tiempo real.',
-      en: 'Centralize official/conventional WhatsApp and digital channels with automatic workload distribution and a real-time supervisor dashboard.',
+      es: 'Centraliza WhatsApp oficial o convencional y canales digitales en una sola plataforma multiagente con distribución automática de carga y supervisión en vivo.',
+      en: 'Centralize official or conventional WhatsApp and digital channels in one multi-agent platform with automatic load balancing and live supervision.',
     },
     previewBullets: {
       es: [
-        'WhatsApp API oficial, convencional, web y redes sociales',
-        'Distribución automática de chats entre asesores en línea',
-        'Métricas por agente y monitoreo de supervisores en vivo',
+        'Plataforma Multiagente para WhatsApp, Instagram, Facebook y chat web',
+        'Distribución automática de conversaciones entre asesores en línea',
+        'Métricas por agente y tablero de supervisor en tiempo real',
       ],
       en: [
-        'Official WhatsApp API, conventional WhatsApp, web & social channels',
+        'Multi-Agent platform for WhatsApp, Instagram, Facebook & web chat',
         'Automatic chat load balancing across online advisors',
         'Per-agent KPIs and live supervisor monitoring',
       ],
     },
     fullOverview: {
-      es: 'Nuestra plataforma Chat Multiagente unifica todos los canales escritos de tu organización en una sola bandeja corporativa. Evita la pérdida de conversaciones en celulares personales, conserva el historial completo de cada cliente y permite escalar tu atención comercial o de soporte con control total.',
-      en: 'Our Multi-Agent Chat platform unifies every messaging channel in one corporate inbox. Eliminate lost conversations on personal phones, preserve complete client history, and scale sales or support operations with full governance.',
+      es: 'Nuestra Plataforma Multiagente para WhatsApp y canales digitales unifica toda la comunicación escrita de tu empresa en una sola bandeja corporativa. Evita la pérdida de conversaciones en celulares personales, conserva el historial completo de cada cliente y permite escalar tu atención comercial o de soporte con control total.',
+      en: 'Our Multi-Agent WhatsApp and digital channels platform unifies every messaging touchpoint in one corporate workspace. Eliminate lost chats on personal phones, preserve full client history, and scale sales or support with complete visibility.',
     },
     capabilities: {
       es: [
         {
-          title: 'Centralización multicanal real',
-          desc: 'Integra WhatsApp Business API oficial o convencional, chat web, Instagram, Facebook Messenger y correo en un único número y panel corporativo.',
+          title: 'Plataforma omnicanal integrada',
+          desc: 'Conecta WhatsApp oficial o convencional, chat web, Instagram y Facebook Messenger en un único panel corporativo.',
         },
         {
           title: 'Enrutamiento y distribución de carga',
-          desc: 'Asignación automática por disponibilidad, habilidades, departamento, prioridad o campaña para mantener tiempos de primera respuesta bajos.',
+          desc: 'Asignación automática por disponibilidad, habilidades, departamento, prioridad o campaña para mantener tiempos de respuesta bajos.',
         },
         {
           title: 'Tablero de supervisor en tiempo real',
           desc: 'Supervisa conversaciones activas, tiempos de espera, SLAs, productividad por asesor, etiquetas de cierre y reportes exportables.',
         },
         {
-          title: 'Continuidad con IA y CRM',
-          desc: 'Conecta directamente con nuestros Agentes de IA 24/7 para transferencia con contexto y sincronización automática con tu CRM.',
+          title: 'Continuidad con Agentes de IA y CRM',
+          desc: 'Conecta directamente con nuestros agentes de IA a la medida para transferencia con contexto y sincronización en tiempo real con tu CRM.',
         },
       ],
       en: [
         {
-          title: 'True omnichannel centralization',
-          desc: 'Connect official or conventional WhatsApp Business, web chat, Instagram, Facebook Messenger, and email into one unified corporate workspace.',
+          title: 'Integrated omnichannel platform',
+          desc: 'Connect official or conventional WhatsApp, web chat, Instagram, and Facebook Messenger in one unified corporate workspace.',
         },
         {
           title: 'Smart routing & load balancing',
-          desc: 'Automatically assign conversations by availability, agent skills, department, priority, or campaign to keep first-response times consistently low.',
+          desc: 'Automatically assign conversations by availability, advisor skills, department, priority, or campaign to keep response times low.',
         },
         {
           title: 'Real-time supervisor dashboard',
-          desc: 'Monitor active threads, queue wait times, SLA compliance, per-advisor productivity, resolution tags, and exportable operational reports.',
+          desc: 'Monitor active threads, queue wait times, SLA compliance, per-advisor productivity, closing tags, and exportable reports.',
         },
         {
           title: 'Seamless AI & CRM handoff',
-          desc: 'Pair natively with our 24/7 AI Agents for full-context transfers and automatic synchronization with your CRM.',
+          desc: 'Pair natively with our custom AI Agents for context-rich transfers and real-time CRM synchronization.',
         },
       ],
     },
     specs: {
-      es: ['WhatsApp API Oficial & Convencional', 'Multi-equipo y roles', 'Métricas en tiempo real', 'Historial auditable 100%'],
+      es: ['WhatsApp Oficial & Convencional', 'Multi-equipo y roles', 'Métricas en tiempo real', 'Historial auditable 100%'],
       en: ['Official & Conventional WhatsApp', 'Multi-team & roles', 'Real-time analytics', '100% auditable history'],
     },
     aiPrompt: {
-      es: 'Quiero información técnica y precios de la plataforma de Chat Multiagente para WhatsApp y canales digitales.',
-      en: 'I would like technical details and pricing for the Multi-Agent Chat platform for WhatsApp and digital channels.',
+      es: 'Quiero información sobre la Plataforma Multiagente para WhatsApp y canales digitales.',
+      en: 'I would like details about the Multi-Agent Platform for WhatsApp and digital channels.',
     },
   },
   {
     id: 'agentes-ia-chatbots',
     category: 'ai',
     icon: 'bot',
-    badge: { es: 'Inteligencia Artificial', en: 'Artificial Intelligence' },
+    badge: { es: 'Agentes de IA a Medida', en: 'Custom AI Agents' },
     title: {
-      es: 'Agentes de IA & Chatbots 24/7',
-      en: '24/7 AI Agents & Chatbots',
+      es: 'Construcción de Agentes de IA & Chatbots 24/7',
+      en: 'Custom AI Agents & 24/7 Chatbots',
     },
     shortDesc: {
-      es: 'Automatización conversacional bilingüe (ES/EN) que califica prospectos, agenda citas automáticamente, consulta APIs y transfiere a humanos con contexto.',
-      en: 'Bilingual (ES/EN) conversational AI that qualifies leads, books appointments automatically, queries APIs, and hands off smoothly to human advisors.',
+      es: 'Construimos agentes de IA a la medida bilingües (ES/EN) que atienden 24/7, califican prospectos, agendan citas y ejecutan automatizaciones en tus procesos.',
+      en: 'We build bespoke bilingual (ES/EN) AI Agents that serve 24/7, qualify leads, book appointments, and automate business workflows.',
     },
     previewBullets: {
       es: [
-        'Atención inteligente 24/7 en Español e Inglés (ES/EN)',
-        'Calificación de leads y agendamiento automático en calendario',
-        'Integración con APIs, webhooks y transferencia fluida a asesores',
+        'Construcción de agentes de IA a la medida entrenados con tu negocio',
+        'Calificación de leads y agendamiento automático en calendario 24/7',
+        'Sincronización en tiempo real con tus sistemas y paso a asesores humanos',
       ],
       en: [
-        '24/7 intelligent bilingual service in Spanish and English (ES/EN)',
-        'Automated lead qualification and calendar booking',
-        'API & webhook integrations with seamless live-agent handoff',
+        'Bespoke AI Agents trained on your exact business processes and catalog',
+        'Automated lead qualification and 24/7 calendar appointment booking',
+        'Real-time synchronization with your systems and live human handoff',
       ],
     },
     fullOverview: {
-      es: 'Diseñamos y entrenamos Agentes de Inteligencia Artificial conectados a la base de conocimiento real de tu empresa. Atienden preguntas frecuentes, explican productos o servicios, califican intención de compra, consultan disponibilidad en tiempo real y escalan los casos complejos a tu equipo humano en Chat Multiagente sin que el cliente repita información.',
-      en: 'We design and train AI Agents grounded in your company’s real knowledge base. They answer FAQs, present products, qualify buying intent, check real-time availability, and escalate complex cases to your human team inside Multi-Agent Chat without forcing customers to repeat themselves.',
+      es: 'Diseñamos y construimos Agentes de Inteligencia Artificial a la medida conectados a la información real de tu compañía. Atienden preguntas frecuentes, explican productos o servicios, califican intención de compra, consultan disponibilidad en tiempo real y transfieren los casos complejos a tu equipo humano sin que el cliente repita datos.',
+      en: 'We design and build custom AI Agents grounded in your company’s real operational data. They answer FAQs, explain offerings, qualify purchase intent, check live availability, and transfer complex cases to your human team with full conversation context.',
     },
     capabilities: {
       es: [
         {
-          title: 'Comprensión natural bilingüe (ES/EN)',
-          desc: 'Conversaciones fluidas, naturales y alineadas con el tono corporativo de tu marca en WhatsApp, sitio web y redes.',
+          title: 'Agentes de IA diseñados a la medida (ES/EN)',
+          desc: 'Conversaciones fluidas, naturales y alineadas con el tono corporativo de tu marca en WhatsApp, sitio web y canales digitales.',
         },
         {
           title: 'Calificación comercial y agendamiento',
-          desc: 'Captura datos estructurados del prospecto, evalúa criterios de calificación y agenda reuniones o citas directamente en calendarios.',
+          desc: 'Captura datos estructurados del prospecto, evalúa criterios de calificación y agenda reuniones o citas médicas automáticamente.',
         },
         {
-          title: 'Integraciones con APIs y sistemas internos',
-          desc: 'Consulta estado de pedidos, citas médicas, facturas, inventarios o CRMs mediante webhooks y APIs seguras en tiempo real.',
+          title: 'Conexión directa con tus sistemas',
+          desc: 'Consulta estado de pedidos, citas, cartera, inventarios o CRM con sincronización en tiempo real y flujos automatizados a medida.',
         },
         {
           title: 'Transferencia inteligente a humanos',
@@ -136,258 +136,258 @@ export const SERVICES = [
       ],
       en: [
         {
-          title: 'Natural bilingual understanding (ES/EN)',
-          desc: 'Fluid, accurate conversations aligned with your corporate voice across WhatsApp, website chat, and social channels.',
+          title: 'Tailor-made bilingual AI Agents (ES/EN)',
+          desc: 'Natural, accurate conversations aligned with your corporate voice across WhatsApp, website chat, and social channels.',
         },
         {
           title: 'Commercial qualification & scheduling',
-          desc: 'Capture structured prospect data, score qualification criteria, and book meetings or appointments directly into team calendars.',
+          desc: 'Capture structured prospect data, score qualification criteria, and book sales or clinical appointments directly.',
         },
         {
-          title: 'Live API & backend integrations',
-          desc: 'Look up order statuses, clinical slots, billing records, inventory, or CRM profiles through secure real-time webhooks and APIs.',
+          title: 'Direct connection to your business tools',
+          desc: 'Look up order status, clinical slots, billing records, inventory, or CRM profiles with real-time synchronization.',
         },
         {
           title: 'Context-preserving human handoff',
-          desc: 'Detect high purchase intent or urgency and transfer the thread with an executive summary straight to an available advisor.',
+          desc: 'Detect high purchase intent or urgency and transfer the thread with an executive summary straight to an advisor.',
         },
       ],
     },
     specs: {
-      es: ['Bilingüe ES / EN', 'Operación 24/7/365', 'Webhooks & REST APIs', 'Escalamiento con resumen'],
-      en: ['Bilingual ES / EN', '24/7/365 Operation', 'Webhooks & REST APIs', 'Summary handoff'],
+      es: ['Agentes IA a la medida', 'Operación 24/7/365', 'Sincronización en vivo', 'Escalamiento con resumen'],
+      en: ['Bespoke AI Agents', '24/7/365 Operation', 'Real-time sync', 'Summary handoff'],
     },
     aiPrompt: {
-      es: 'Cuéntame cómo funcionan los Agentes de IA y Chatbots 24/7 de Fiumi Connect y cómo se integran con WhatsApp y CRM.',
-      en: 'Tell me how Fiumi Connect 24/7 AI Agents & Chatbots work and how they integrate with WhatsApp and our CRM.',
+      es: 'Cuéntame cómo construyen Agentes de IA a la medida y Chatbots 24/7 para empresas.',
+      en: 'Tell me how Fiumi Connect builds custom AI Agents and 24/7 Chatbots for businesses.',
     },
   },
   {
     id: 'llamadas-ia-auditoria',
     category: 'ai',
     icon: 'audio',
-    badge: { es: 'Voz IA + QA', en: 'Voice AI + QA' },
+    badge: { es: 'Voz IA + Calidad IA', en: 'Voice AI + AI QA' },
     title: {
-      es: 'Llamadas con IA & Auditoría de Calidad con IA',
-      en: 'AI Voice Calls & AI Call Quality Auditing',
+      es: 'Llamadas con IA & Análisis de Calidad con IA',
+      en: 'AI Voice Calls & AI Call Quality Analysis',
     },
     shortDesc: {
-      es: 'Agentes de voz automatizados para llamadas entrantes y salientes, más plataforma de análisis y auditoría de calidad de llamadas con IA.',
-      en: 'Automated AI voice agents for inbound and outbound calls plus an AI-powered call quality auditing platform for script, sentiment, and KPI evaluation.',
+      es: 'Agentes de voz automatizados para llamadas entrantes y salientes, más análisis de calidad de llamadas con IA evaluando el 100% de tu operación.',
+      en: 'Automated AI voice agents for inbound and outbound calls plus AI call quality analysis auditing 100% of your voice operation.',
     },
     previewBullets: {
       es: [
-        'Agentes de voz con IA para confirmación, calificación y soporte',
-        'Auditoría automática del 100% de las llamadas con IA',
-        'Medición de cumplimiento de guion, sentimiento y KPIs críticos',
+        'Análisis de calidad de llamadas con IA sobre el 100% de grabaciones',
+        'Agentes de voz con IA para confirmación, calificación y soporte 24/7',
+        'Evaluación automática de cumplimiento de guion, sentimiento y KPIs',
       ],
       en: [
-        'AI voice agents for confirmations, qualification, and triage',
-        'Automated AI quality auditing across 100% of recorded calls',
-        'Script compliance, sentiment analysis, and operational KPI scoring',
+        'AI call quality analysis covering 100% of recorded calls automatically',
+        'AI voice agents for confirmations, qualification, and 24/7 support',
+        'Automated script compliance, caller sentiment, and KPI scoring',
       ],
     },
     fullOverview: {
-      es: 'Combinamos dos capacidades de alto impacto en voz corporativa: Agentes de Voz con IA capaces de mantener conversaciones telefónicas naturales a gran escala, y nuestra plataforma de Auditoría de Calidad con IA que transcribe, analiza y califica automáticamente cada llamada de tu operación humana o automatizada.',
-      en: 'We unite two high-impact voice capabilities: natural AI Voice Agents capable of handling high-volume phone conversations, and our AI Call Quality Auditing platform that automatically transcribes, scores, and audits every call across human or automated operations.',
+      es: 'Combinamos dos capacidades de alto impacto en voz corporativa: Agentes de Voz con IA capaces de sostener conversaciones telefónicas naturales a gran escala, y nuestra plataforma de Análisis de Calidad de Llamadas con IA que evalúa automáticamente cada llamada de tu operación humana o automatizada.',
+      en: 'We unite two high-impact voice capabilities: natural AI Voice Agents handling high-volume phone conversations, and our AI Call Quality Analysis platform automatically scoring every call across human or automated operations.',
     },
     capabilities: {
       es: [
         {
-          title: 'Agentes de voz conversacionales',
-          desc: 'Automatizan llamadas de confirmación de citas, recordatorios de pago, calificación inicial de leads, encuestas y atención fuera de horario.',
+          title: 'Análisis de calidad de llamadas con IA (100%)',
+          desc: 'Evalúa el 100% de las grabaciones en lugar de muestras manuales mínimas, detectando hallazgos y oportunidades de coaching al instante.',
         },
         {
-          title: 'Evaluación automática de calidad (QA con IA)',
-          desc: 'Audita el 100% de las grabaciones en lugar de muestras manuales del 2%, detectando hallazgos accionables al instante.',
+          title: 'Agentes de voz conversacionales 24/7',
+          desc: 'Automatizan confirmación de citas, recordatorios de pago, precalificación de leads, encuestas y soporte entrante.',
         },
         {
-          title: 'Cumplimiento de guion y normativa',
-          desc: 'Verifica saludos, habeas data, oferta comercial, manejo de objeciones y cierres según las matrices de calidad de tu empresa.',
+          title: 'Cumplimiento de guion y protocolos',
+          desc: 'Verifica saludos, avisos legales, oferta comercial, manejo de objeciones y cierres según las matrices de calidad de tu empresa.',
         },
         {
           title: 'Análisis de sentimiento y tableros KPI',
-          desc: 'Identifica fricciones recurrentes, motivos de llamada, tono del cliente y oportunidades de coaching por asesor o campaña.',
+          desc: 'Identifica fricciones recurrentes, motivos de llamada, tono emocional del cliente y desempeño por asesor o campaña.',
         },
       ],
       en: [
         {
-          title: 'Conversational AI voice agents',
-          desc: 'Automate appointment confirmations, payment reminders, initial lead qualification, telephone surveys, and after-hours triage.',
+          title: '100% AI call quality analysis',
+          desc: 'Evaluate 100% of call recordings instead of tiny manual samples, surfacing actionable coaching insights immediately.',
         },
         {
-          title: 'Automated 100% call quality auditing',
-          desc: 'Audit 100% of call recordings instead of tiny manual samples, surfacing actionable coaching insights immediately.',
+          title: '24/7 conversational AI voice agents',
+          desc: 'Automate appointment confirmations, payment alerts, lead qualification, surveys, and inbound support.',
         },
         {
           title: 'Script & compliance verification',
-          desc: 'Verify greetings, regulatory disclosures, commercial pitch adherence, objection handling, and closing criteria against your QA rubric.',
+          desc: 'Verify greetings, disclosures, commercial pitch adherence, objection handling, and closing quality against your rubric.',
         },
         {
           title: 'Sentiment intelligence & KPI dashboards',
-          desc: 'Spot recurring friction points, call drivers, caller sentiment trends, and advisor coaching opportunities by campaign.',
+          desc: 'Spot recurring friction drivers, caller sentiment trends, and coaching opportunities by advisor or campaign.',
         },
       ],
     },
     specs: {
-      es: ['Voz IA Inbound/Outbound', 'Auditoría del 100% de llamadas', 'Scoring de guion & QA', 'Sentimiento y KPIs'],
-      en: ['Inbound/Outbound Voice AI', '100% Call QA Auditing', 'Script & QA Scoring', 'Sentiment & KPIs'],
+      es: ['Análisis de Calidad con IA', '100% de llamadas auditadas', 'Voz IA Inbound/Outbound', 'Sentimiento y guion'],
+      en: ['AI Call Quality Analysis', '100% Calls Audited', 'Inbound/Outbound Voice AI', 'Sentiment & Script'],
     },
     aiPrompt: {
-      es: 'Quiero conocer más sobre Llamadas con IA y la plataforma de Auditoría de Calidad de llamadas con Inteligencia Artificial.',
-      en: 'I want to learn more about AI Voice Calls and the AI Call Quality Auditing platform.',
+      es: 'Quiero conocer más sobre Llamadas con IA y el Análisis de Calidad de llamadas con Inteligencia Artificial.',
+      en: 'I want to learn more about AI Voice Calls and AI Call Quality Analysis.',
     },
   },
   {
     id: 'prospekta-b2b',
     category: 'growth',
     icon: 'target',
-    badge: { es: 'Inteligencia B2B', en: 'B2B Intelligence' },
+    badge: { es: 'Leads B2B con IA', en: 'AI B2B Lead Gen' },
     title: {
-      es: 'Prospekta B2B & Inteligencia Comercial',
-      en: 'Prospekta B2B & Commercial Intelligence',
+      es: 'Prospekta B2B · Generación de Contactos con IA',
+      en: 'Prospekta B2B · AI Contact & Lead Generation',
     },
     shortDesc: {
-      es: 'Construcción y validación de bases de datos de tomadores de decisión B2B: nombre, cargo exacto, empresa, teléfono y correo corporativo verificado.',
-      en: 'Research and multi-step verification of B2B decision-maker databases: full name, exact role, company, direct phone, and verified corporate email.',
+      es: 'Generación de contactos y leads B2B con IA + validación humana: tomadores de decisión verificados con nombre, cargo, empresa, teléfono y correo corporativo.',
+      en: 'AI-powered B2B contact and lead generation paired with human verification: confirmed decision-makers with role, company, phone, and corporate email.',
     },
     previewBullets: {
       es: [
-        'Investigación digital por país, sector y tamaño de empresa',
-        'Validación telefónica directa de tomadores de decisión e influenciadores',
-        'Verificación técnica de correos corporativos para alta entregabilidad',
+        'Generación de contactos y leads B2B impulsada con Inteligencia Artificial',
+        'Validación telefónica directa de tomadores de decisión y cargos clave',
+        'Verificación técnica de correos corporativos lista para vender',
       ],
       en: [
-        'Digital market research by country, industry, and company profile',
-        'Live telephone confirmation of decision-makers and influencers',
-        'Technical corporate email verification for high deliverability',
+        'AI-driven B2B contact discovery and target account research',
+        'Live telephone confirmation of decision-makers and key roles',
+        'Verified corporate emails ready for immediate commercial outreach',
       ],
     },
     fullOverview: {
-      es: 'En Fiumi Connect construimos bases de datos B2B a la medida para equipos comerciales que necesitan llegar directo a gerentes, directores y compradores clave. Combinamos investigación digital avanzada, confirmación telefónica humana y validación técnica de correos electrónicos corporativos.',
-      en: 'Fiumi Connect builds bespoke B2B decision-maker databases for sales teams targeting executives, directors, and key buyers. We combine deep digital research, live human telephone confirmation, and technical corporate email validation.',
+      es: 'Potenciamos nuestra experiencia en inteligencia comercial con Prospekta B2B para generar contactos y leads de tomadores de decisión mediante IA, investigación digital multicanal, confirmación telefónica directa y verificación de correos corporativos.',
+      en: 'We power commercial intelligence with Prospekta B2B to generate decision-maker contacts and leads combining AI research, multi-source discovery, live phone confirmation, and corporate email validation.',
     },
     capabilities: {
       es: [
         {
-          title: '1. Investigación digital segmentada',
-          desc: 'Mapeamos empresas objetivo según país, sector económico, tamaño y criterios de tu perfil de cliente ideal (ICP).',
+          title: '1. Generación de cuentas y leads con IA',
+          desc: 'Identificamos empresas objetivo según país, sector, tamaño y filtros precisos de cargo y seniority (ICP).',
         },
         {
           title: '2. Confirmación telefónica de cargos',
-          desc: 'Nuestro equipo valida mediante llamadas telefónicas el nombre exacto del tomador de decisión, su cargo actual y datos de contacto.',
+          desc: 'Validamos mediante llamadas reales el nombre exacto del tomador de decisión, su cargo actual y datos de contacto.',
         },
         {
-          title: '3. Validación de correos corporativos',
-          desc: 'Verificamos técnicamente cada correo electrónico corporativo para reducir rebotes y proteger la reputación de tus dominios.',
+          title: '3. Verificación de correos corporativos',
+          desc: 'Validamos cada correo corporativo antes de la entrega para minimizar rebotes y proteger tus campañas.',
         },
         {
-          title: '4. Entrega lista para CRM o campañas',
-          desc: 'Base estructurada con país, sector, empresa, nombre, cargo, teléfono y correo verificado lista para prospección o agendamiento.',
+          title: '4. Entrega lista para tu equipo comercial',
+          desc: 'Base estructurada con país, sector, empresa, nombre, cargo, teléfono y correo verificado lista para CRM o prospección.',
         },
       ],
       en: [
         {
-          title: '1. Targeted digital research',
-          desc: 'We map target companies by country, industry vertical, size, and your exact Ideal Customer Profile (ICP).',
+          title: '1. AI account & lead discovery',
+          desc: 'Map target companies by country, industry, size, and exact role/seniority criteria.',
         },
         {
           title: '2. Live phone role confirmation',
-          desc: 'Our specialists place verification calls to confirm the exact decision-maker name, current title, and direct contact details.',
+          desc: 'Verify the active decision-maker name, current title, and direct contact details via live calls.',
         },
         {
-          title: '3. Corporate email validation',
-          desc: 'We technically verify each corporate email address to minimize bounce rates and protect your sender domain reputation.',
+          title: '3. Corporate email verification',
+          desc: 'Validate every corporate email prior to delivery to protect domain reputation and maximize deliverability.',
         },
         {
-          title: '4. CRM-ready structured delivery',
-          desc: 'Delivered with country, industry, company, contact name, job title, phone, and verified corporate email ready for outreach.',
+          title: '4. Sales-ready structured delivery',
+          desc: 'Delivered with country, industry, company, name, role, phone, and verified corporate email ready for outreach.',
         },
       ],
     },
     specs: {
-      es: ['Segmentación ICP B2B', 'Validación telefónica real', 'Correos verificados', 'Formato listo para CRM'],
-      en: ['B2B ICP Targeting', 'Live phone validation', 'Verified emails', 'CRM-ready format'],
+      es: ['Generación de leads con IA', 'Validación telefónica real', 'Correos verificados', 'Formato listo para CRM'],
+      en: ['AI Lead Generation', 'Live phone validation', 'Verified emails', 'CRM-ready format'],
     },
     aiPrompt: {
-      es: 'Necesito cotizar una base de datos B2B de tomadores de decisión con Prospekta B2B.',
-      en: 'I need a quote for a verified B2B decision-maker database with Prospekta B2B.',
+      es: 'Quiero información sobre generación de contactos y leads B2B con IA mediante Prospekta B2B.',
+      en: 'I want information about AI B2B lead and contact generation with Prospekta B2B.',
     },
   },
   {
     id: 'crms-automatizaciones',
     category: 'growth',
     icon: 'workflow',
-    badge: { es: 'Desarrollo & CRM', en: 'Custom CRM & Ops' },
+    badge: { es: 'CRM & Automatizaciones', en: 'CRM & Automations' },
     title: {
-      es: 'CRMs Personalizados & Automatizaciones a la Medida',
-      en: 'Custom CRMs & Tailored Automations',
+      es: 'CRMs Personalizados & Automatizaciones de Procesos',
+      en: 'Custom CRMs & Process Automations',
     },
     shortDesc: {
-      es: 'Desarrollo de CRMs propios, flujos automatizados con webhooks y WhatsApp API, y herramientas operativas construidas exactamente para tu proceso.',
-      en: 'Custom-built CRMs, automated workflows with webhooks and WhatsApp API, and tailored operational tools built around your exact commercial process.',
+      es: 'Desarrollo de CRMs a la medida con simuladores por industria y automatizaciones de distintos procesos comerciales y operativos conectados en tiempo real.',
+      en: 'Tailored CRMs designed around your industry plus end-to-end commercial and operational process automations synced in real time.',
     },
     previewBullets: {
       es: [
-        'CRMs a la medida sin licencias rígidas ni funciones innecesarias',
-        'Automatización con webhooks, WhatsApp API, n8n y conectores',
-        'Paneles comerciales y operativos con trazabilidad de punta a punta',
+        'CRMs propios diseñados a la medida para clínicas, servicios y empresas B2B',
+        'Automatizaciones de distintos procesos comerciales, de citas y seguimiento',
+        'Conexión directa con canales digitales, agendas y reportes en tiempo real',
       ],
       en: [
-        'Bespoke CRMs without rigid per-seat bloat or workarounds',
-        'Workflow automation via webhooks, WhatsApp API, and integrations',
-        'End-to-end commercial and operational visibility dashboards',
+        'Bespoke CRMs tailored to clinics, service businesses, and B2B teams',
+        'Custom process automations for sales, scheduling, and follow-ups',
+        'Direct connection with digital channels, calendars, and live analytics',
       ],
     },
     fullOverview: {
-      es: 'Cuando las herramientas genéricas no se adaptan a tu operación, desarrollamos CRMs propios y arquitecturas de automatización diseñadas alrededor de tus flujos reales. Conectamos formularios web, campañas de pauta, WhatsApp API, telefonía y ERP para eliminar el trabajo manual repetitivo.',
-      en: 'When off-the-shelf tools fail to fit your business, we build bespoke CRMs and automation pipelines tailored to your real workflows. We connect web forms, ad campaigns, WhatsApp API, voice systems, and ERPs to eliminate manual bottlenecks.',
+      es: 'Cuando las herramientas genéricas no encajan con tu operación, construimos CRMs propios y automatizaciones de distintos procesos diseñadas alrededor de tus flujos reales. Conectamos formularios, pauta digital, WhatsApp, telefonía y agendas en una sola interfaz sin trabajo manual repetitivo.',
+      en: 'When generic software falls short, we build bespoke CRMs and tailored process automations around your real workflows—uniting forms, ads, WhatsApp, calls, and calendars into one streamlined workspace.',
     },
     capabilities: {
       es: [
         {
-          title: 'Desarrollo de CRMs corporativos a la medida',
-          desc: 'Embudos comerciales, gestión de cartera, agendamiento, trazabilidad por asesor y permisos por rol diseñados según tu operación.',
+          title: 'CRMs personalizados por industria',
+          desc: 'Gestión de contactos y socios, etiquetas, métricas de llamadas y configuración del asistente adaptados a tu operación.',
         },
         {
-          title: 'Orquestación de webhooks y APIs',
-          desc: 'Sincronización instantánea entre pauta digital (Meta/Google), WhatsApp API, correo, calendario y tus sistemas internos.',
+          title: 'Automatizaciones de distintos procesos',
+          desc: 'Flujos automatizados a medida entre pauta digital, WhatsApp, correo, calendarios y sistemas internos con sincronización en tiempo real.',
         },
         {
           title: 'Alertas y seguimientos automáticos',
-          desc: 'Dispara recordatorios a asesores, mensajes automáticos por etapa del embudo y escalamientos cuando un lead no es atendido a tiempo.',
+          desc: 'Dispara recordatorios a asesores, confirmaciones a clientes y escalamientos oportunos sin depender de tareas manuales.',
         },
         {
-          title: 'Reportes ejecutivos automatizados',
-          desc: 'Indicadores de conversión, origen de leads, tiempos de cierre y desempeño de campañas actualizados en tiempo real.',
+          title: 'Tableros ejecutivos en vivo',
+          desc: 'Indicadores de llamadas, conversión, origen de leads y productividad actualizados automáticamente.',
         },
       ],
       en: [
         {
-          title: 'Bespoke corporate CRM development',
-          desc: 'Custom sales pipelines, account management, scheduling, advisor audit trails, and role-based permissions built for your workflow.',
+          title: 'Industry-tailored custom CRMs',
+          desc: 'Contact & partner management, custom tags, call analytics, and assistant Q&A tailored to your business model.',
         },
         {
-          title: 'Webhook & API orchestration',
-          desc: 'Instant synchronization between digital ads (Meta/Google), WhatsApp API, email, calendars, and internal enterprise systems.',
+          title: 'End-to-end process automation',
+          desc: 'Custom automated flows connecting digital ads, WhatsApp, email, calendars, and internal systems in real time.',
         },
         {
           title: 'Automated alerts & follow-ups',
-          desc: 'Trigger advisor reminders, stage-based customer messages, and SLA escalations automatically when a lead needs attention.',
+          desc: 'Trigger advisor reminders, customer confirmations, and timely escalations without manual spreadsheet work.',
         },
         {
-          title: 'Automated executive reporting',
-          desc: 'Real-time conversion metrics, lead source attribution, cycle times, and campaign ROI without manual spreadsheet work.',
+          title: 'Live executive dashboards',
+          desc: 'Real-time call volume, conversion, source attribution, and team productivity dashboards.',
         },
       ],
     },
     specs: {
-      es: ['CRM 100% a la medida', 'Webhooks & WhatsApp API', 'Integración ERP/Pauta', 'Cero trabajo manual repetitivo'],
-      en: ['100% Bespoke CRM', 'Webhooks & WhatsApp API', 'ERP & Ad Integrations', 'Zero manual busywork'],
+      es: ['CRM 100% a la medida', 'Automatizaciones de procesos', 'Canales integrados', 'Sincronización en vivo'],
+      en: ['100% Custom CRM', 'Process Automations', 'Unified Channels', 'Real-time Sync'],
     },
     aiPrompt: {
-      es: 'Quiero consultar sobre desarrollo de un CRM personalizado y automatizaciones con WhatsApp API y webhooks.',
-      en: 'I want to ask about building a custom CRM and workflow automations with WhatsApp API and webhooks.',
+      es: 'Quiero consultar sobre CRMs personalizados y automatizaciones de procesos para mi empresa.',
+      en: 'I want to inquire about custom CRMs and business process automations for my company.',
     },
   },
   {
@@ -416,8 +416,8 @@ export const SERVICES = [
       ],
     },
     fullOverview: {
-      es: 'En Fiumi Connect operamos campañas Inbound (llamadas de entrada) y Outbound (llamadas de salida) con equipos especializados, guiones estructurados, supervisión continua y reportes claros para que tu operación escale sin sobredimensionar costos fijos.',
-      en: 'Fiumi Connect operates Inbound and Outbound telephone campaigns with specialized teams, structured scripts, continuous supervision, and clear performance dashboards so you can scale smoothly without inflating fixed overhead.',
+      es: 'En Fiumi Connect operamos campañas Inbound (llamadas de entrada) y Outbound (llamadas de salida) con equipos especializados, indicadores por campaña, supervisión continua y grabación del 100% de las llamadas.',
+      en: 'Fiumi Connect operates Inbound and Outbound telephone campaigns with specialized teams, campaign-tailored KPIs, continuous supervision, and 100% call recording.',
     },
     capabilities: {
       es: [
@@ -435,31 +435,31 @@ export const SERVICES = [
         },
         {
           title: 'Calificación de leads, eventos y gestión de ventas',
-          desc: 'Calificamos leads de Google/Facebook/web, convocamos eventos (llamada + SMS + audio), agendamos citas comerciales y apoyamos ventas.',
+          desc: 'Calificamos leads de pauta y web, convocamos eventos (llamada + SMS + audio), agendamos citas comerciales y apoyamos ventas.',
         },
       ],
       en: [
         {
           title: 'Customer service (Inbound)',
-          desc: 'We answer calls in your brand’s name to handle requests, resolve questions, and process support tickets with corporate rigor.',
+          desc: 'We answer calls in your brand’s name to handle requests, resolve questions, and process support tickets.',
         },
         {
           title: 'Medical appointment scheduling',
-          desc: 'Advisors experienced across healthcare clinics and medical centers managing patient booking, rescheduling, and reminders.',
+          desc: 'Advisors experienced across clinics and medical centers managing patient booking, rescheduling, and reminders.',
         },
         {
           title: 'Database updates & telephone surveys',
-          desc: 'We enrich and validate key contacts and execute structured phone surveys with consolidated executive visual reporting.',
+          desc: 'We enrich key contacts and execute structured phone surveys with consolidated executive visual reporting.',
         },
         {
           title: 'Lead qualification, events & sales support',
-          desc: 'Qualify Google/Meta/web leads, drive event attendance (calls + SMS + voice drops), book commercial meetings, and support direct sales.',
+          desc: 'Qualify digital leads, boost event attendance (calls + SMS + voice drops), book commercial meetings, and drive sales.',
         },
       ],
     },
     specs: {
-      es: ['Inbound & Outbound', 'Sector Salud & Corporativo', 'Citas comerciales & Ventas', 'Reportes con resultados gráficos'],
-      en: ['Inbound & Outbound', 'Healthcare & Enterprise', 'Commercial Booking & Sales', 'Visual executive reports'],
+      es: ['Inbound & Outbound', 'Grabación 100% llamadas', 'Indicadores por campaña', 'Supervisión en vivo'],
+      en: ['Inbound & Outbound', '100% Call Recording', 'Campaign KPIs', 'Live Supervision'],
     },
     aiPrompt: {
       es: 'Quiero cotizar el servicio de Call Center Inbound y Outbound de Fiumi Connect.',
@@ -470,76 +470,76 @@ export const SERVICES = [
     id: 'mensajeria-masiva',
     category: 'omnichannel',
     icon: 'megaphone',
-    badge: { es: 'Alcance Masivo', en: 'Mass Outreach' },
+    badge: { es: 'Envíos Masivos', en: 'Mass Outreach' },
     title: {
-      es: 'Mensajería Masiva',
-      en: 'Enterprise Bulk Messaging',
+      es: 'Plataforma de Envío Masivo de E-mails, SMS & Audios',
+      en: 'Bulk Email Platform, SMS & Automated Voice Drops',
     },
     shortDesc: {
-      es: 'Plataforma de alto alcance para envíos inmediatos o programados de SMS masivos, Audios Masivos automatizados y E-mail Masivo con diseño HTML.',
-      en: 'High-deliverability platform for immediate or scheduled Bulk SMS, automated Voice Drops, and Bulk HTML Email campaigns.',
+      es: 'Plataforma de envío masivo de e-mails con diseño HTML y analítica, SMS masivos doble vía con link a WhatsApp/web y Audios Masivos automatizados.',
+      en: 'Enterprise bulk email platform with HTML design and analytics, two-way bulk SMS with WhatsApp/web links, and automated mass voice drops.',
     },
     previewBullets: {
       es: [
-        'SMS masivos inmediatos o programados a celulares 24/7',
-        'Audios Masivos automatizados con mensaje claro y directo',
-        'E-mail Masivo en segundos con soporte de diseño HTML incluido',
+        'Plataforma de envío masivo de e-mails con reportes de aperturas y clics',
+        'SMS masivos doble vía (160 a 640 caracteres) con vínculo a WhatsApp o web',
+        'Audios Masivos automatizados a fijos y celulares con reporte de escucha',
       ],
       en: [
-        'Immediate or scheduled Bulk SMS delivery to mobile phones 24/7',
-        'Automated Mass Voice Drops to deliver timely spoken reminders',
-        'High-speed Bulk HTML Email with custom HTML design support',
+        'Bulk email platform with open, click-ranking, and geo analytics',
+        'Two-way bulk SMS (160–640 chars) with direct WhatsApp or web links',
+        'Automated mass voice drops to landlines and mobiles with listen reports',
       ],
     },
     fullOverview: {
-      es: 'Comunica recordatorios críticos, campañas comerciales, avisos transaccionales o convocatorias a miles de clientes en segundos. Combinamos SMS, Audios Masivos y E-mail HTML con programación flexible y métricas claras de entrega.',
-      en: 'Deliver critical reminders, commercial announcements, transactional notices, or event invitations to thousands of recipients in seconds. Combine SMS, Automated Voice Drops, and HTML Email with flexible scheduling and clear delivery metrics.',
+      es: 'Comunica recordatorios críticos, campañas comerciales, avisos transaccionales o convocatorias a miles de clientes en segundos mediante nuestra plataforma de envío masivo de e-mails (gestionada o autogestionable), SMS doble vía y Audios Masivos.',
+      en: 'Deliver critical reminders, commercial announcements, transactional notices, or event invitations to thousands of recipients in seconds using our bulk email platform (managed or self-service), two-way SMS, and automated voice drops.',
     },
     capabilities: {
       es: [
         {
-          title: 'SMS Masivos inmediatos o programados',
-          desc: 'Envía mensajes SMS directamente a los celulares de tus clientes a cualquier hora y día de la semana con alta tasa de apertura.',
+          title: 'Plataforma de envío masivo de e-mails HTML',
+          desc: 'Enviamos en segundos comunicados corporativos con apoyo de diseño HTML, ranking de clics, aperturas y geolocalización (gestionado o con acceso a plataforma).',
+        },
+        {
+          title: 'SMS Masivos doble vía con enlaces',
+          desc: 'Envíos inmediatos o programados de 160 hasta 640 caracteres, reporte de respuestas y enlace directo a tu web o WhatsApp.',
         },
         {
           title: 'Audios Masivos automatizados',
-          desc: 'Generación programada de llamadas automatizadas masivas para conectar eficientemente y dejar el mensaje exacto en segundos.',
-        },
-        {
-          title: 'E-mail Masivo con diseño HTML',
-          desc: 'Enviamos en segundos comunicados corporativos a correos electrónicos. Si no cuentas con plantilla HTML, nuestro equipo la diseña.',
+          desc: 'Llamadas automatizadas a cientos de destinatarios por minuto a fijos y celulares con reporte de contestación y tiempo al aire.',
         },
         {
           title: 'Campañas coordinadas multicanal',
-          desc: 'Integra recordatorios automáticos con campañas de Call Center, eventos presenciales/virtuales o flujos de cartera y fidelización.',
+          desc: 'Combina e-mail masivo, SMS y audios con Call Center, eventos o flujos de cartera para maximizar efectividad.',
         },
       ],
       en: [
         {
-          title: 'Immediate or scheduled Bulk SMS',
-          desc: 'Deliver SMS notifications directly to customer mobile phones on any day or schedule with high open rates.',
+          title: 'Enterprise Bulk HTML Email Platform',
+          desc: 'Send corporate campaigns in seconds with optional HTML design, open tracking, link click rankings, and geo analytics.',
+        },
+        {
+          title: 'Two-Way Bulk SMS with Direct Links',
+          desc: 'Instant or scheduled delivery (160 to 640 chars) with reply reporting and links to your website or WhatsApp.',
         },
         {
           title: 'Automated Mass Voice Drops',
-          desc: 'Schedule automated outbound voice messages to efficiently reach large lists with clear, consistent audio announcements.',
-        },
-        {
-          title: 'Bulk HTML Email with design support',
-          desc: 'Send corporate email campaigns in seconds. If you do not have an HTML template ready, our team designs it for you.',
+          desc: 'Reach hundreds of landlines and mobile numbers per minute with answered-call and listen-duration analytics.',
         },
         {
           title: 'Coordinated multichannel campaigns',
-          desc: 'Combine automated reminders with Call Center outreach, virtual/in-person events, renewals, and customer retention programs.',
+          desc: 'Combine bulk email, SMS, and voice drops with Call Center outreach, events, or retention programs.',
         },
       ],
     },
     specs: {
-      es: ['SMS inmediato/programado', 'Audios Masivos', 'E-mail Masivo + Diseño HTML', 'Reportes de entrega'],
-      en: ['Instant/Scheduled SMS', 'Automated Voice Drops', 'Bulk Email + HTML Design', 'Delivery analytics'],
+      es: ['Plataforma E-mail Masivo', 'SMS Doble Vía + Links', 'Audios Masivos', 'Reportes de actividad'],
+      en: ['Bulk Email Platform', 'Two-Way SMS + Links', 'Mass Voice Drops', 'Activity Analytics'],
     },
     aiPrompt: {
-      es: 'Quiero información sobre envíos de SMS masivos, Audios Masivos y E-mail Masivo HTML.',
-      en: 'I would like information on Bulk SMS, Automated Voice Drops, and Bulk HTML Email.',
+      es: 'Quiero información sobre la plataforma de envío masivo de e-mails, SMS doble vía y Audios Masivos.',
+      en: 'I would like information on your bulk email platform, two-way SMS, and automated mass voice drops.',
     },
   },
 ]

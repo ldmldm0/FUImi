@@ -19,6 +19,7 @@ import {
   CalendarCheck,
   Filter,
   Wallet,
+  ShoppingBag,
 } from 'lucide-react'
 
 const ICON_MAP = {
@@ -37,6 +38,7 @@ const ICON_MAP = {
   'calendar-check': CalendarCheck,
   filter: Filter,
   wallet: Wallet,
+  'shopping-bag': ShoppingBag,
 }
 
 export default function Phase2DetailModal({
@@ -159,8 +161,8 @@ export default function Phase2DetailModal({
                 section: item.badge[lang],
                 proactiveMessage:
                   lang === 'es'
-                    ? `Veo que te interesa ${item.title.es}. ¿Te gustaría conocer planes, tiempos de implementación o recibir una cotización personalizada?`
-                    : `I see you are interested in ${item.title.en}. Would you like to explore plans, onboarding timelines, or a tailored quote?`,
+                    ? `Veo que te interesa ${item.title.es}. ¿Te gustaría conocer el alcance, tiempos de implementación o agendar una demostración personalizada?`
+                    : `I see you are interested in ${item.title.en}. Would you like to explore scope, implementation timelines, or book a tailored demo?`,
               })
             }}
             className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-800 transition-colors hover:border-[#1e3a2f] hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-[#99c047]"

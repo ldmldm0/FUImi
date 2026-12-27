@@ -1,111 +1,35 @@
 import { useState } from 'react'
 import {
   ChevronRight,
-  Layers,
-  MessageSquareText,
-  MailCheck,
-  ShieldCheck,
+  PhoneCall,
+  Users,
+  Tags,
+  Bot,
+  CalendarHeart,
+  Sparkles,
+  BriefcaseBusiness,
   ArrowRight,
   ArrowUpRight,
-  Sparkles,
-  Kanban,
-  Send,
+  Plus,
+  Search,
   CheckCircle2,
-  Clock,
-  XCircle,
-  Webhook,
-  User,
+  MessageSquareText,
+  ShieldCheck,
+  BarChart3,
 } from 'lucide-react'
-import { CRM_PILLARS } from '../data/phase3Services'
+import { CRM_INDUSTRY_SIMULATORS, CRM_PILLARS } from '../data/phase3Services'
 import LeadForm from '../components/LeadForm'
 
-const ICON_MAP = {
-  layers: Layers,
-  'message-square-text': MessageSquareText,
-  'mail-check': MailCheck,
-  'shield-check': ShieldCheck,
+const INDUSTRY_ICONS = {
+  'calendar-heart': CalendarHeart,
+  sparkles: Sparkles,
+  'briefcase-business': BriefcaseBusiness,
 }
 
-const INITIAL_DEALS = [
-  { id: 'd1', company: 'Clínica Norte Salud', contact: 'Dra. Laura Gómez', value: 4200, stage: 'nuevo', channel: 'WhatsApp' },
-  { id: 'd2', company: 'Grupo Logístico Andino', contact: 'Carlos Patiño', value: 6800, stage: 'contactado', channel: 'Instagram' },
-  { id: 'd3', company: 'Universidad Empresarial', contact: 'Marcela Ruiz', value: 9500, stage: 'propuesta', channel: 'WhatsApp' },
-  { id: 'd4', company: 'Financiera Alianza B2B', contact: 'Andrés Salgado', value: 12400, stage: 'ganado', channel: 'Facebook' },
-]
-
-const STAGE_ORDER = ['nuevo', 'contactado', 'propuesta', 'ganado']
-
-const INBOX_THREADS = [
-  {
-    id: 't1',
-    channel: 'WhatsApp',
-    contact: 'Dra. Laura Gómez',
-    company: 'Clínica Norte Salud',
-    stage: 'Propuesta / Demo',
-    time: '09:42',
-    unread: true,
-    messages: [
-      { from: 'client', text: 'Hola, queremos centralizar WhatsApp y agendamiento médico en el CRM.' },
-      { from: 'agent', text: '¡Perfecto Dra. Laura! Todo queda conectado en esta misma pantalla con trazabilidad.' },
-    ],
-  },
-  {
-    id: 't2',
-    channel: 'Instagram',
-    contact: 'Carlos Patiño',
-    company: 'Grupo Logístico Andino',
-    stage: 'Contactado',
-    time: '09:28',
-    unread: false,
-    messages: [
-      { from: 'client', text: 'Vi su publicación sobre CRM personalizado. ¿Se conecta con formularios web?' },
-      { from: 'agent', text: 'Sí Carlos, vía webhooks en n8n cada formulario entra directo a tu tablero Kanban.' },
-    ],
-  },
-  {
-    id: 't3',
-    channel: 'Facebook',
-    contact: 'Andrés Salgado',
-    company: 'Financiera Alianza B2B',
-    stage: 'Ganado',
-    time: '08:55',
-    unread: false,
-    messages: [
-      { from: 'client', text: '¿Podemos enviar plantillas de recordatorio aprobadas por Meta desde el CRM?' },
-      { from: 'agent', text: 'Totalmente. Las creas en el gestor y n8n las sincroniza con la API oficial de Meta.' },
-    ],
-  },
-]
-
-const INITIAL_TEMPLATES = [
-  {
-    id: 'tpl1',
-    name: 'confirmacion_cita_medica',
-    category: 'Utilidad',
-    language: 'ES',
-    body: 'Hola {{1}}, te recordamos tu cita el {{2}} a las {{3}} en nuestra sede principal.',
-    button: 'Confirmar asistencia',
-    status: 'Aprobada',
-  },
-  {
-    id: 'tpl2',
-    name: 'seguimiento_cotizacion_b2b',
-    category: 'Marketing',
-    language: 'ES',
-    body: 'Hola {{1}}, compartimos la propuesta de {{2}} para {{3}}. ¿Agendamos una demo rápida?',
-    button: 'Agendar demo',
-    status: 'Pendiente',
-  },
-  {
-    id: 'tpl3',
-    name: 'aviso_promocion_generico',
-    category: 'Marketing',
-    language: 'ES',
-    body: '¡Aprovecha hoy descuentos especiales sin límite!',
-    button: 'Ver oferta',
-    status: 'Rechazada',
-  },
-]
+const PILLAR_ICONS = {
+  'message-square-text': MessageSquareText,
+  'shield-check': ShieldCheck,
+}
 
 export default function CRMPage({
   lang,
@@ -114,112 +38,135 @@ export default function CRMPage({
   onSelectDetailItem,
   onAskAi,
 }) {
-  const [workbenchTab, setWorkbenchTab] = useState('kanban')
-  const [deals, setDeals] = useState(INITIAL_DEALS)
+  const [selectedIndustryId, setSelectedIndustryId] = useState('clinicas')
+  const [activeScreen, setActiveScreen] = useState('calls')
 
-  // Omnichannel Inbox state
-  const [channelFilter, setChannelFilter] = useState('Todos')
-  const [activeThreadId, setActiveThreadId] = useState('t1')
+  // Interactive visual demo states (per industry, zero credit consumption)
+  const [contactSearch, setContactSearch] = useState('')
+  const [customTagsByIndustry, setCustomTagsByIndustry] = useState({})
+  const [newTagInput, setNewTagInput] = useState('')
+  const [selectedTagFilter, setSelectedTagFilter] = useState('')
 
-  // WhatsApp Template Manager state
-  const [templates, setTemplates] = useState(INITIAL_TEMPLATES)
-  const [tplName, setTplName] = useState('recordatorio_demo_crm')
-  const [tplCategory, setTplCategory] = useState('Utilidad')
-  const [tplLang, setTplLang] = useState('ES')
-  const [tplBody, setTplBody] = useState(
-    'Hola {{1}}, tu demo personalizada de {{2}} está confirmada para hoy a las {{3}}.'
-  )
-  const [tplButton, setTplButton] = useState('Confirmar reunión')
-  const [tplNotice, setTplNotice] = useState('')
+  const [customQAByIndustry, setCustomQAByIndustry] = useState({})
+  const [newQuestion, setNewQuestion] = useState('')
+  const [newAnswer, setNewAnswer] = useState('')
 
-  const stageMeta = {
-    nuevo: { es: 'Nuevo Lead', en: 'New Lead' },
-    contactado: { es: 'Contactado', en: 'Contacted' },
-    propuesta: { es: 'Propuesta / Demo', en: 'Proposal / Demo' },
-    ganado: { es: 'Ganado', en: 'Closed Won' },
+  const industry =
+    CRM_INDUSTRY_SIMULATORS.find((i) => i.id === selectedIndustryId) ||
+    CRM_INDUSTRY_SIMULATORS[0]
+
+  const allTags = [
+    ...industry.initialTags,
+    ...(customTagsByIndustry[industry.id] || []),
+  ]
+
+  const allQA = [
+    ...(customQAByIndustry[industry.id] || []),
+    ...industry.initialQA,
+  ]
+
+  const filteredContacts = industry.contacts.filter((c) => {
+    const q = contactSearch.trim().toLowerCase()
+    const matchesSearch =
+      !q ||
+      c.name.toLowerCase().includes(q) ||
+      c.role[lang].toLowerCase().includes(q) ||
+      c.tags.some((tg) => tg.toLowerCase().includes(q))
+    const matchesTag = !selectedTagFilter || c.tags.includes(selectedTagFilter)
+    return matchesSearch && matchesTag
+  })
+
+  function buildScreenAiExplanation(ind, screenId) {
+    const indName = ind.name[lang]
+    if (screenId === 'calls') {
+      return lang === 'es'
+        ? `Simulador de ${indName}: Aquí es donde ves el volumen de llamadas recibidas, la tasa de atención y las métricas diarias de tu operación en tiempo real. ¿Quieres saber cómo conectamos tus líneas al CRM?`
+        : `${indName} Simulator: Here is where you track inbound call volume, answer rate, and daily operational metrics in real time. Would you like to see how we connect your phone lines?`
+    }
+    if (screenId === 'contacts') {
+      return lang === 'es'
+        ? `Simulador de ${indName}: En esta pantalla gestionas todos tus contactos y socios con su historial reciente, teléfonos y etiquetas en un solo lugar. ¿Te gustaría ver cómo migramos tu base actual?`
+        : `${indName} Simulator: On this screen you manage all your contacts and partners with recent history, phones, and tags in one unified directory. Want to see how we migrate your existing list?`
+    }
+    if (screenId === 'tags') {
+      return lang === 'es'
+        ? `Simulador de ${indName}: Aquí agregas y organizas etiquetas personalizadas para segmentar clientes y activar recordatorios o campañas automáticas. ¡Prueba agregar una etiqueta en pantalla!`
+        : `${indName} Simulator: Here you create and organize custom tags to segment clients and trigger automated reminders or campaigns. Try adding a custom tag right on screen!`
+    }
+    return lang === 'es'
+      ? `Simulador de ${indName}: Aquí configuras las preguntas y respuestas de tu asistente inteligente para que atienda 24/7 con la información exacta de tu negocio. ¡Prueba añadir una pregunta frecuente!`
+      : `${indName} Simulator: Here you configure your AI assistant’s questions and answers so it responds 24/7 with your exact business details. Try adding a sample FAQ!`
   }
 
-  function advanceDeal(dealId) {
-    setDeals((prev) =>
-      prev.map((d) => {
-        if (d.id !== dealId) return d
-        const idx = STAGE_ORDER.indexOf(d.stage)
-        const nextStage = STAGE_ORDER[(idx + 1) % STAGE_ORDER.length]
-        return { ...d, stage: nextStage }
-      })
-    )
+  function handleSelectIndustry(ind) {
+    setSelectedIndustryId(ind.id)
+    setContactSearch('')
+    setSelectedTagFilter('')
+    onAskAi({
+      service: `Simulador CRM · ${ind.name[lang]}`,
+      section: `Simulador CRM (${ind.name[lang]} · ${activeScreen})`,
+      proactiveMessage: buildScreenAiExplanation(ind, activeScreen),
+      openWidget: false,
+    })
   }
 
-  const totalPipeline = deals.reduce((acc, d) => acc + d.value, 0)
-  const wonPipeline = deals
-    .filter((d) => d.stage === 'ganado')
-    .reduce((acc, d) => acc + d.value, 0)
+  function handleSelectScreen(screenId) {
+    setActiveScreen(screenId)
+    onAskAi({
+      service: `Simulador CRM · ${industry.name[lang]}`,
+      section: `Simulador CRM (${industry.name[lang]} · ${screenId})`,
+      proactiveMessage: buildScreenAiExplanation(industry, screenId),
+      openWidget: false,
+    })
+  }
 
-  const filteredThreads =
-    channelFilter === 'Todos'
-      ? INBOX_THREADS
-      : INBOX_THREADS.filter((th) => th.channel === channelFilter)
-  const activeThread =
-    filteredThreads.find((th) => th.id === activeThreadId) ||
-    filteredThreads[0] ||
-    INBOX_THREADS[0]
-
-  function handleCreateTemplate(e) {
+  function handleAddTag(e) {
     e.preventDefault()
-    const cleanName = tplName
-      .trim()
-      .toLowerCase()
-      .replace(/[^a-z0-9_]/g, '_')
-    if (!cleanName || !tplBody.trim()) return
-
-    const newTpl = {
-      id: `tpl_${Date.now()}`,
-      name: cleanName,
-      category: tplCategory,
-      language: tplLang,
-      body: tplBody.trim(),
-      button: tplButton.trim() || 'Responder',
-      status: 'Pendiente',
-    }
-    setTemplates((prev) => [newTpl, ...prev])
-    setTplNotice(
-      lang === 'es'
-        ? `Plantilla "${cleanName}" enviada vía webhook a n8n → API de Meta (estado: Pendiente).`
-        : `Template "${cleanName}" queued via n8n webhook → Meta API (status: Pending).`
-    )
-    setTplName('')
+    const clean = newTagInput.trim()
+    if (!clean || allTags.includes(clean)) return
+    setCustomTagsByIndustry((prev) => ({
+      ...prev,
+      [industry.id]: [...(prev[industry.id] || []), clean],
+    }))
+    setNewTagInput('')
   }
 
-  function statusBadgeStyle(status) {
-    if (status === 'Aprobada') {
-      return 'bg-emerald-500/12 text-emerald-700 border-emerald-500/30 dark:text-emerald-300'
+  function handleAddQA(e) {
+    e.preventDefault()
+    if (!newQuestion.trim() || !newAnswer.trim()) return
+    const item = {
+      id: `custom_qa_${Date.now()}`,
+      question: { es: newQuestion.trim(), en: newQuestion.trim() },
+      answer: { es: newAnswer.trim(), en: newAnswer.trim() },
     }
-    if (status === 'Rechazada') {
-      return 'bg-rose-500/12 text-rose-700 border-rose-500/30 dark:text-rose-300'
-    }
-    return 'bg-amber-500/12 text-amber-700 border-amber-500/30 dark:text-amber-300'
+    setCustomQAByIndustry((prev) => ({
+      ...prev,
+      [industry.id]: [item, ...(prev[industry.id] || [])],
+    }))
+    setNewQuestion('')
+    setNewAnswer('')
   }
 
-  function translateStatus(status) {
-    if (lang === 'es') return status
-    if (status === 'Aprobada') return 'Approved'
-    if (status === 'Rechazada') return 'Rejected'
-    return 'Pending'
-  }
+  const screens = [
+    { id: 'calls', icon: PhoneCall, label: lang === 'es' ? 'Llamadas y métricas' : 'Calls & metrics' },
+    { id: 'contacts', icon: Users, label: lang === 'es' ? 'Contactos y socios' : 'Contacts & partners' },
+    { id: 'tags', icon: Tags, label: lang === 'es' ? 'Etiquetas' : 'Tags' },
+    { id: 'bot-qa', icon: Bot, label: lang === 'es' ? 'Preguntas del Bot' : 'Bot Q&A' },
+  ]
 
   const crmOptions =
     lang === 'es'
       ? [
-          'CRM a la medida con Kanban y Dashboards',
-          'CRM + Bandeja Omnicanal (Chatwoot + n8n)',
-          'Gestor de Plantillas WhatsApp (n8n → Meta API)',
-          'CRM Integral + Automatizaciones e IA',
+          'CRM personalizado para Clínicas y Salud',
+          'CRM personalizado para Salón de Belleza / Peluquería',
+          'CRM personalizado para Empresa de Servicios / B2B',
+          'CRM a la medida con automatizaciones de procesos',
         ]
       : [
-          'Custom CRM with Kanban & Dashboards',
-          'CRM + Embedded Omnichannel Inbox (Chatwoot + n8n)',
-          'WhatsApp Template Manager (n8n → Meta API)',
-          'Full Custom CRM + AI Automations',
+          'Custom CRM for Clinics & Healthcare',
+          'Custom CRM for Beauty Salon / Hair Studio',
+          'Custom CRM for B2B Services & Corporate',
+          'Custom CRM with business process automations',
         ]
 
   function scrollToForm() {
@@ -255,18 +202,18 @@ export default function CRMPage({
           <div className="max-w-3xl">
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#558b2f] dark:text-[#99c047]">
               {lang === 'es'
-                ? 'CRM a la Medida · Kanban · Bandeja Omnicanal (Chatwoot + n8n) · Meta API'
-                : 'Custom CRM · Kanban · Embedded Inbox (Chatwoot + n8n) · Meta API'}
+                ? 'CRM Personalizado · Plataforma Omnicanal Integrada · Automatizaciones a Medida'
+                : 'Custom CRM · Integrated Omnichannel Platform · Tailored Automations'}
             </p>
             <h1 className="mt-3 font-display text-3xl font-extrabold leading-[1.12] tracking-tight text-slate-900 sm:text-4xl lg:text-[2.6rem] dark:text-white">
               {lang === 'es'
-                ? 'Opera toda tu gestión comercial y omnicanal desde una sola interfaz, sin saltar entre plataformas.'
-                : 'Run your entire commercial pipeline and omnichannel inbox from one unified interface.'}
+                ? 'Opera toda tu gestión comercial, contactos y asistente desde una sola interfaz a medida.'
+                : 'Run your entire commercial workflow, contacts, and AI assistant from one custom interface.'}
             </h1>
             <p className="mt-4 text-base leading-relaxed text-slate-600 dark:text-slate-300">
               {lang === 'es'
-                ? 'Construimos tu CRM personalizado con embudos Kanban, tareas, dashboards en vivo, bandeja unificada de WhatsApp, Instagram y Facebook (con Chatwoot y n8n por debajo) y gestor nativo de plantillas oficiales de WhatsApp conectadas a la API de Meta.'
-                : 'We build your custom CRM with configurable Kanban pipelines, live dashboards, a unified WhatsApp, Instagram, and Facebook inbox (powered by Chatwoot + n8n under the hood), and an integrated Meta WhatsApp template manager.'}
+                ? 'Prueba nuestros simuladores interactivos por industria para ver en acción cómo luce un CRM personalizado para tu negocio: llamadas recibidas, contactos y socios, etiquetas inteligentes y configuración de respuestas del asistente.'
+                : 'Explore our interactive industry simulators to experience how a tailored CRM works for your business: inbound call metrics, contacts & partners, smart tags, and assistant Q&A configuration.'}
             </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-3">
@@ -276,7 +223,7 @@ export default function CRMPage({
                 className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#1e3a2f] px-5 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#2d351f] dark:bg-[#7cb342] dark:text-[#0b110f] dark:hover:bg-[#99c047]"
               >
                 <span>
-                  {lang === 'es' ? 'Solicitar demo de CRM a medida' : 'Request custom CRM demo'}
+                  {lang === 'es' ? 'Solicitar CRM a la medida' : 'Request a custom CRM'}
                 </span>
                 <ArrowRight className="h-4 w-4" />
               </button>
@@ -285,12 +232,10 @@ export default function CRMPage({
                 id="crm-hero-ai-btn"
                 onClick={() =>
                   onAskAi({
-                    service: 'CRM Personalizado & Automatizaciones',
-                    section: 'Subpágina CRM',
-                    proactiveMessage:
-                      lang === 'es'
-                        ? 'Veo que estás explorando nuestro CRM a la medida con bandeja omnicanal (Chatwoot + n8n) y gestor de plantillas de WhatsApp. ¿Cuántos asesores comerciales usarían el CRM y qué canales quieres conectar?'
-                        : 'I see you are exploring our custom CRM with embedded omnichannel inbox (Chatwoot + n8n) and WhatsApp template manager. How many sales reps will use it and which channels do you want connected?',
+                    service: `CRM Personalizado · ${industry.name[lang]}`,
+                    section: 'Simulador Interactivo CRM',
+                    proactiveMessage: buildScreenAiExplanation(industry, activeScreen),
+                    openWidget: true,
                   })
                 }
                 className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-800 transition-colors hover:border-[#1e3a2f] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-[#99c047]"
@@ -303,462 +248,460 @@ export default function CRMPage({
         </div>
       </section>
 
-      {/* Interactive 3-in-1 CRM Workbench Preview */}
+      {/* Interactive Industry Simulators Section */}
       <section
-        data-proactive-section="Demo Interactiva CRM"
+        id="crm-simulators"
+        data-proactive-section="Simulador Interactivo CRM"
         className="border-b border-slate-200/80 bg-[#f8fafc] py-16 sm:py-20 dark:border-slate-800/80 dark:bg-[#0e1613]"
       >
         <div className="mx-auto max-w-7xl px-4 lg:px-6">
           <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
-            <div>
+            <div className="max-w-2xl">
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#558b2f] dark:text-[#99c047]">
-                {lang === 'es' ? 'Vista Interactiva de Plataforma' : 'Interactive Platform Preview'}
+                {lang === 'es'
+                  ? 'Simuladores Interactivos por Industria'
+                  : 'Interactive Industry Simulators'}
               </p>
               <h2 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
                 {lang === 'es'
-                  ? 'Explora los 3 módulos clave de nuestro CRM'
-                  : 'Explore the 3 core modules of our Custom CRM'}
+                  ? 'Elige un rubro y navega las pantallas del CRM en vivo'
+                  : 'Pick an industry and explore the live CRM screens'}
               </h2>
             </div>
-
-            <div className="flex flex-wrap gap-1.5" role="tablist">
-              {[
-                { id: 'kanban', icon: Kanban, label: lang === 'es' ? '1. Pipeline Kanban' : '1. Kanban Pipeline' },
-                { id: 'inbox', icon: MessageSquareText, label: lang === 'es' ? '2. Bandeja (Chatwoot + n8n)' : '2. Inbox (Chatwoot + n8n)' },
-                { id: 'templates', icon: MailCheck, label: lang === 'es' ? '3. Plantillas WhatsApp (Meta)' : '3. WhatsApp Templates (Meta)' },
-              ].map((tb) => {
-                const active = workbenchTab === tb.id
-                const TabIcon = tb.icon
-                return (
-                  <button
-                    key={tb.id}
-                    id={`crm-workbench-${tb.id}`}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => setWorkbenchTab(tb.id)}
-                    className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
-                      active
-                        ? 'bg-[#1e3a2f] text-white dark:bg-[#7cb342] dark:text-[#0b110f]'
-                        : 'border border-slate-200 bg-white text-slate-700 hover:border-slate-300 dark:border-slate-700 dark:bg-[#131e1a] dark:text-slate-300'
-                    }`}
-                  >
-                    <TabIcon className="h-3.5 w-3.5" />
-                    <span>{tb.label}</span>
-                  </button>
-                )
-              })}
-            </div>
+            <span className="inline-flex w-fit items-center gap-1.5 rounded-lg border border-[#7cb342]/30 bg-[#7cb342]/10 px-3 py-1.5 text-xs font-semibold text-[#1e3a2f] dark:text-[#99c047]">
+              <CheckCircle2 className="h-3.5 w-3.5" />
+              {lang === 'es'
+                ? 'Demostración visual interactiva · Sin consumo de créditos'
+                : 'Interactive visual demo · Zero credits consumed'}
+            </span>
           </div>
 
-          {/* Workbench Container */}
-          <div className="mt-8 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-md dark:border-slate-800 dark:bg-[#111c18]">
-            {/* TAB 1: Interactive Kanban Pipeline */}
-            {workbenchTab === 'kanban' && (
-              <div className="p-5 sm:p-7">
-                <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4 dark:border-slate-800">
+          {/* Industry Selector Cards */}
+          <div className="mt-8 grid gap-4 md:grid-cols-3">
+            {CRM_INDUSTRY_SIMULATORS.map((ind) => {
+              const Icon = INDUSTRY_ICONS[ind.icon] || BriefcaseBusiness
+              const active = ind.id === selectedIndustryId
+              return (
+                <button
+                  key={ind.id}
+                  id={`crm-industry-${ind.id}`}
+                  type="button"
+                  onClick={() => handleSelectIndustry(ind)}
+                  className={`flex cursor-pointer flex-col justify-between rounded-xl border p-5 text-left transition-all ${
+                    active
+                      ? 'border-[#1e3a2f] bg-[#1e3a2f] text-white shadow-md dark:border-[#7cb342] dark:bg-[#14261f]'
+                      : 'border-slate-200 bg-white text-slate-900 hover:border-[#7cb342]/70 dark:border-slate-800 dark:bg-[#131e1a] dark:text-white'
+                  }`}
+                >
                   <div>
-                    <h3 className="font-display text-base font-bold text-slate-900 dark:text-white">
-                      {lang === 'es'
-                        ? 'Pipeline Comercial Kanban (haz clic en cualquier tarjeta para avanzar de etapa)'
-                        : 'Commercial Kanban Pipeline (click any card to advance stage)'}
-                    </h3>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
-                      {lang === 'es'
-                        ? 'Etapas configurables, seguimiento de tareas, notas y KPIs en tiempo real.'
-                        : 'Configurable stages, tasks, notes, and live conversion KPIs.'}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-4 text-xs">
-                    <div className="rounded-lg bg-[#f8fafc] px-3 py-1.5 border border-slate-200 dark:border-slate-700 dark:bg-[#0c1411]">
-                      <span className="text-slate-500 dark:text-slate-400">Pipeline: </span>
-                      <strong className="text-[#1e3a2f] dark:text-[#99c047]">
-                        ${totalPipeline.toLocaleString('en-US')} USD
-                      </strong>
-                    </div>
-                    <div className="rounded-lg bg-[#7cb342]/12 px-3 py-1.5 border border-[#7cb342]/30">
-                      <span className="text-slate-600 dark:text-slate-300">
-                        {lang === 'es' ? 'Ganado: ' : 'Won: '}
-                      </span>
-                      <strong className="text-[#1e3a2f] dark:text-[#99c047]">
-                        ${wonPipeline.toLocaleString('en-US')} USD
-                      </strong>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                  {STAGE_ORDER.map((stageKey) => {
-                    const stageDeals = deals.filter((d) => d.stage === stageKey)
-                    return (
-                      <div
-                        key={stageKey}
-                        className="rounded-xl border border-slate-200/80 bg-[#f8fafc] p-3.5 dark:border-slate-800 dark:bg-[#0c1411]"
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className={`inline-flex h-10 w-10 items-center justify-center rounded-lg ${
+                          active
+                            ? 'bg-[#7cb342]/20 text-[#99c047]'
+                            : 'bg-[#1e3a2f]/8 text-[#1e3a2f] dark:bg-[#7cb342]/15 dark:text-[#99c047]'
+                        }`}
                       >
-                        <div className="flex items-center justify-between text-xs font-bold text-slate-800 dark:text-slate-100">
-                          <span>{stageMeta[stageKey][lang]}</span>
-                          <span className="rounded bg-slate-200/80 px-1.5 py-0.5 text-[10px] dark:bg-slate-800">
-                            {stageDeals.length}
-                          </span>
-                        </div>
-                        <div className="mt-3 space-y-2.5">
-                          {stageDeals.map((deal) => (
-                            <button
-                              key={deal.id}
-                              type="button"
-                              onClick={() => advanceDeal(deal.id)}
-                              className="w-full cursor-pointer rounded-lg border border-slate-200 bg-white p-3 text-left shadow-2xs transition-all hover:border-[#7cb342] dark:border-slate-700/80 dark:bg-[#131e1a]"
-                            >
-                              <div className="flex items-center justify-between gap-2">
-                                <span className="text-xs font-bold text-slate-900 dark:text-white">
-                                  {deal.company}
-                                </span>
-                                <span className="rounded bg-[#1e3a2f]/8 px-1.5 py-0.5 text-[10px] font-semibold text-[#1e3a2f] dark:bg-[#7cb342]/15 dark:text-[#99c047]">
-                                  {deal.channel}
-                                </span>
-                              </div>
-                              <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
-                                {deal.contact}
-                              </div>
-                              <div className="mt-2 flex items-center justify-between text-[11px]">
-                                <span className="font-bold text-[#558b2f] dark:text-[#99c047]">
-                                  ${deal.value.toLocaleString('en-US')}
-                                </span>
-                                <span className="text-slate-400">
-                                  {lang === 'es' ? 'Avanzar →' : 'Advance →'}
-                                </span>
-                              </div>
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    )
-                  })}
-                </div>
-              </div>
-            )}
-
-            {/* TAB 2: Embedded Omnichannel Inbox (CRM UI <-> n8n <-> Chatwoot) */}
-            {workbenchTab === 'inbox' && (
-              <div className="p-5 sm:p-7">
-                {/* Architecture Strip */}
-                <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#7cb342]/30 bg-[#1e3a2f] px-4 py-3 text-xs text-white dark:bg-[#0b1410]">
-                  <div className="flex items-center gap-2 font-semibold text-[#99c047]">
-                    <Webhook className="h-4 w-4" />
-                    <span>
-                      {lang === 'es'
-                        ? 'Arquitectura invisible para tu equipo:'
-                        : 'Seamless under-the-hood architecture:'}
-                    </span>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-200">
-                    <span className="rounded bg-white/10 px-2 py-0.5">WhatsApp · IG · FB</span>
-                    <span>→</span>
-                    <span className="rounded bg-white/10 px-2 py-0.5 font-semibold text-[#99c047]">
-                      Chatwoot (motor)
-                    </span>
-                    <span>↔</span>
-                    <span className="rounded bg-white/10 px-2 py-0.5 font-semibold text-[#99c047]">
-                      n8n (APIs & Webhooks)
-                    </span>
-                    <span>↔</span>
-                    <span className="rounded bg-[#7cb342] px-2 py-0.5 font-bold text-[#0b110f]">
-                      {lang === 'es' ? 'Tu CRM (1 sola pestaña)' : 'Your CRM (1 tab)'}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Channel Filters */}
-                <div className="mb-4 flex flex-wrap gap-1.5">
-                  {['Todos', 'WhatsApp', 'Instagram', 'Facebook'].map((ch) => (
-                    <button
-                      key={ch}
-                      type="button"
-                      onClick={() => setChannelFilter(ch)}
-                      className={`cursor-pointer rounded-md px-3 py-1 text-xs font-semibold transition-colors ${
-                        channelFilter === ch
-                          ? 'bg-[#1e3a2f] text-white dark:bg-[#7cb342] dark:text-[#0b110f]'
-                          : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+                        <Icon className="h-5 w-5" />
+                      </span>
+                      <span
+                        className={`rounded-md px-2 py-0.5 text-[10.5px] font-semibold uppercase tracking-wide ${
+                          active
+                            ? 'bg-white/15 text-[#99c047]'
+                            : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+                        }`}
+                      >
+                        {ind.shortTag[lang]}
+                      </span>
+                    </div>
+                    <h3 className="mt-3.5 font-display text-base font-bold">
+                      {ind.name[lang]}
+                    </h3>
+                    <p
+                      className={`mt-1.5 text-xs leading-relaxed ${
+                        active ? 'text-slate-200' : 'text-slate-600 dark:text-slate-300'
                       }`}
                     >
-                      {ch === 'Todos' && lang === 'en' ? 'All Channels' : ch}
-                    </button>
-                  ))}
-                </div>
-
-                <div className="grid gap-4 lg:grid-cols-12">
-                  {/* Thread List */}
-                  <div className="space-y-2 lg:col-span-4">
-                    {filteredThreads.map((th) => {
-                      const active = th.id === activeThread.id
-                      return (
-                        <button
-                          key={th.id}
-                          type="button"
-                          onClick={() => setActiveThreadId(th.id)}
-                          className={`w-full cursor-pointer rounded-xl border p-3.5 text-left transition-colors ${
-                            active
-                              ? 'border-[#7cb342] bg-[#7cb342]/8 dark:bg-[#7cb342]/12'
-                              : 'border-slate-200 bg-[#f8fafc] hover:border-slate-300 dark:border-slate-800 dark:bg-[#0c1411]'
-                          }`}
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="text-xs font-bold text-slate-900 dark:text-white">
-                              {th.contact}
-                            </span>
-                            <span className="text-[10.5px] text-slate-400">{th.time}</span>
-                          </div>
-                          <div className="mt-1 flex items-center justify-between gap-2 text-[11px]">
-                            <span className="text-slate-500 dark:text-slate-400">{th.company}</span>
-                            <span className="rounded bg-[#1e3a2f]/10 px-1.5 py-0.5 text-[10px] font-semibold text-[#1e3a2f] dark:bg-[#7cb342]/20 dark:text-[#99c047]">
-                              {th.channel}
-                            </span>
-                          </div>
-                        </button>
-                      )
-                    })}
+                      {ind.desc[lang]}
+                    </p>
                   </div>
+                </button>
+              )
+            })}
+          </div>
 
-                  {/* Conversation Pane */}
-                  <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-[#f8fafc] p-4 lg:col-span-5 dark:border-slate-800 dark:bg-[#0c1411]">
-                    <div>
-                      <div className="flex items-center justify-between border-b border-slate-200 pb-3 dark:border-slate-800">
-                        <div>
-                          <div className="text-sm font-bold text-slate-900 dark:text-white">
-                            {activeThread.contact}
-                          </div>
+          {/* Interactive Simulator Console */}
+          <div
+            id="crm-simulator-console"
+            className="mt-8 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg dark:border-slate-800 dark:bg-[#111c18]"
+          >
+            {/* Simulator Top Bar */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-[#1e3a2f] px-5 py-3.5 text-white dark:border-slate-800 dark:bg-[#0c1511]">
+              <div className="flex items-center gap-2.5">
+                <span className="h-2.5 w-2.5 rounded-full bg-[#99c047]" />
+                <span className="font-display text-sm font-bold">
+                  CRM Fiumi · {industry.name[lang]}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                id="crm-sim-explain-ai"
+                onClick={() =>
+                  onAskAi({
+                    service: `Simulador CRM · ${industry.name[lang]}`,
+                    section: `Simulador CRM (${activeScreen})`,
+                    proactiveMessage: buildScreenAiExplanation(industry, activeScreen),
+                    openWidget: true,
+                  })
+                }
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#7cb342] px-3 py-1.5 text-xs font-semibold text-[#0b110f] transition-colors hover:bg-[#99c047]"
+              >
+                <Sparkles className="h-3.5 w-3.5" />
+                <span>
+                  {lang === 'es' ? 'Explicar esta pantalla con IA' : 'Explain this screen with AI'}
+                </span>
+              </button>
+            </div>
+
+            <div className="grid lg:grid-cols-12">
+              {/* Left Module Sidebar */}
+              <aside className="border-b border-slate-200 bg-[#f8fafc] p-3 lg:col-span-3 lg:border-r lg:border-b-0 dark:border-slate-800 dark:bg-[#0c1411]">
+                <p className="px-2.5 py-1.5 text-[10.5px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  {lang === 'es' ? 'Módulos del CRM' : 'CRM Modules'}
+                </p>
+                <nav className="mt-1 grid grid-cols-2 gap-1.5 lg:grid-cols-1">
+                  {screens.map((scr) => {
+                    const Icon = scr.icon
+                    const active = activeScreen === scr.id
+                    return (
+                      <button
+                        key={scr.id}
+                        id={`crm-screen-${scr.id}`}
+                        type="button"
+                        onClick={() => handleSelectScreen(scr.id)}
+                        className={`flex cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-xs font-semibold transition-colors ${
+                          active
+                            ? 'bg-[#1e3a2f] text-white shadow-2xs dark:bg-[#7cb342] dark:text-[#0b110f]'
+                            : 'text-slate-700 hover:bg-slate-200/60 dark:text-slate-300 dark:hover:bg-slate-800'
+                        }`}
+                      >
+                        <Icon className="h-4 w-4 shrink-0" />
+                        <span>{scr.label}</span>
+                      </button>
+                    )
+                  })}
+                </nav>
+              </aside>
+
+              {/* Right Interactive Screen Content */}
+              <div className="p-5 sm:p-6 lg:col-span-9">
+                {/* SCREEN 1: Calls & Metrics */}
+                {activeScreen === 'calls' && (
+                  <div>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white">
+                          {lang === 'es' ? 'Llamadas recibidas y métricas' : 'Inbound calls & metrics'}
+                        </h3>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                          {lang === 'es'
+                            ? 'Monitoreo diario de llamadas atendidas, tiempos de respuesta y actividad reciente.'
+                            : 'Daily monitoring of answered calls, response speed, and recent voice activity.'}
+                        </p>
+                      </div>
+                      <span className="inline-flex items-center gap-1 rounded-md bg-[#7cb342]/12 px-2.5 py-1 text-xs font-semibold text-[#1e3a2f] dark:text-[#99c047]">
+                        <BarChart3 className="h-3.5 w-3.5" />
+                        {lang === 'es' ? 'Sincronización en vivo' : 'Real-time sync'}
+                      </span>
+                    </div>
+
+                    {/* 4 KPI Summary Cards */}
+                    <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                      {[
+                        { label: lang === 'es' ? 'Llamadas hoy' : 'Calls today', val: industry.metrics.callsToday },
+                        { label: lang === 'es' ? 'Tasa de atención' : 'Answer rate', val: industry.metrics.answeredRate },
+                        { label: lang === 'es' ? 'Tiempo respuesta' : 'Avg response', val: industry.metrics.avgResponse },
+                        { label: lang === 'es' ? 'Recuperadas IA' : 'AI recovered', val: industry.metrics.recoveredMissed },
+                      ].map((kpi) => (
+                        <div
+                          key={kpi.label}
+                          className="rounded-xl border border-slate-200 bg-[#f8fafc] p-3.5 dark:border-slate-800 dark:bg-[#0c1411]"
+                        >
                           <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                            {activeThread.channel} · {activeThread.company}
+                            {kpi.label}
+                          </div>
+                          <div className="mt-1 font-display text-xl font-extrabold text-[#1e3a2f] dark:text-[#99c047]">
+                            {kpi.val}
                           </div>
                         </div>
-                        <span className="rounded-md bg-[#7cb342]/15 px-2 py-0.5 text-[10.5px] font-semibold text-[#1e3a2f] dark:text-[#99c047]">
-                          Sync Chatwoot
-                        </span>
-                      </div>
+                      ))}
+                    </div>
 
-                      <div className="mt-4 space-y-2.5">
-                        {activeThread.messages.map((m, i) => (
-                          <div
-                            key={i}
-                            className={`flex ${m.from === 'agent' ? 'justify-end' : 'justify-start'}`}
-                          >
-                            <div
-                              className={`max-w-[85%] rounded-xl px-3.5 py-2 text-xs leading-relaxed ${
-                                m.from === 'agent'
-                                  ? 'bg-[#1e3a2f] text-white dark:bg-[#7cb342] dark:text-[#0b110f]'
-                                  : 'border border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-[#15221d] dark:text-slate-200'
-                              }`}
-                            >
-                              {m.text}
+                    {/* Weekly Call Volume Bar Chart */}
+                    <div className="mt-5 rounded-xl border border-slate-200 bg-[#f8fafc] p-4 dark:border-slate-800 dark:bg-[#0c1411]">
+                      <div className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+                        {lang === 'es' ? 'Volumen de llamadas por día' : 'Daily call volume'}
+                      </div>
+                      <div className="mt-4 flex h-28 items-end gap-3">
+                        {industry.metrics.dailyBars.map((bar) => (
+                          <div key={bar.day} className="flex flex-1 flex-col items-center gap-1.5">
+                            <div className="flex h-20 w-full items-end">
+                              <div
+                                className="w-full rounded-t-md bg-[#1e3a2f] transition-all duration-500 dark:bg-[#7cb342]"
+                                style={{ height: `${bar.val}%` }}
+                              />
                             </div>
+                            <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                              {bar.day}
+                            </span>
                           </div>
                         ))}
                       </div>
                     </div>
-                  </div>
 
-                  {/* Side-by-side CRM Lead Context Card */}
-                  <div className="rounded-xl border border-slate-200 bg-white p-4 lg:col-span-3 dark:border-slate-800 dark:bg-[#131e1a]">
-                    <div className="flex items-center gap-2 text-xs font-bold text-slate-900 dark:text-white">
-                      <User className="h-4 w-4 text-[#7cb342]" />
-                      <span>{lang === 'es' ? 'Ficha CRM en vivo' : 'Live CRM Profile'}</span>
-                    </div>
-                    <dl className="mt-3.5 space-y-2.5 text-xs">
-                      <div>
-                        <dt className="text-slate-500 dark:text-slate-400">
-                          {lang === 'es' ? 'Cuenta' : 'Account'}
-                        </dt>
-                        <dd className="font-semibold text-slate-900 dark:text-white">
-                          {activeThread.company}
-                        </dd>
-                      </div>
-                      <div>
-                        <dt className="text-slate-500 dark:text-slate-400">
-                          {lang === 'es' ? 'Etapa Kanban' : 'Kanban Stage'}
-                        </dt>
-                        <dd className="mt-0.5 inline-block rounded bg-[#1e3a2f]/10 px-2 py-0.5 font-semibold text-[#1e3a2f] dark:bg-[#7cb342]/15 dark:text-[#99c047]">
-                          {activeThread.stage}
-                        </dd>
-                      </div>
-                      <div>
-                        <dt className="text-slate-500 dark:text-slate-400">
-                          {lang === 'es' ? 'Siguiente tarea' : 'Next task'}
-                        </dt>
-                        <dd className="font-medium text-slate-700 dark:text-slate-200">
-                          {lang === 'es'
-                            ? 'Enviar propuesta y confirmar reunión'
-                            : 'Send proposal & confirm meeting'}
-                        </dd>
-                      </div>
-                    </dl>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* TAB 3: WhatsApp Template Manager (n8n -> Meta API) */}
-            {workbenchTab === 'templates' && (
-              <div className="p-5 sm:p-7">
-                <div className="grid gap-6 lg:grid-cols-12">
-                  {/* Builder Form */}
-                  <form onSubmit={handleCreateTemplate} className="space-y-3.5 lg:col-span-6">
-                    <div>
-                      <h3 className="font-display text-base font-bold text-slate-900 dark:text-white">
-                        {lang === 'es'
-                          ? 'Crear plantilla oficial de WhatsApp (n8n → API de Meta)'
-                          : 'Create official WhatsApp template (n8n → Meta API)'}
-                      </h3>
-                      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                        {lang === 'es'
-                          ? 'Prueba crear una plantilla con variables {{1}} y botones; se registra vía webhook para revisión de Meta.'
-                          : 'Test creating a template with {{1}} variables and buttons; submitted via webhook to Meta review.'}
-                      </p>
-                    </div>
-
-                    <div className="grid gap-3 sm:grid-cols-3">
-                      <div className="sm:col-span-1">
-                        <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-200">
-                          {lang === 'es' ? 'Nombre' : 'Name'}
-                        </label>
-                        <input
-                          id="crm-tpl-name"
-                          type="text"
-                          value={tplName}
-                          onChange={(e) => setTplName(e.target.value)}
-                          placeholder="recordatorio_pago"
-                          className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-[#1e3a2f] focus:outline-none dark:border-slate-700 dark:bg-[#0c1411] dark:text-slate-100"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-200">
-                          {lang === 'es' ? 'Categoría' : 'Category'}
-                        </label>
-                        <select
-                          value={tplCategory}
-                          onChange={(e) => setTplCategory(e.target.value)}
-                          className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-[#1e3a2f] focus:outline-none dark:border-slate-700 dark:bg-[#0c1411] dark:text-slate-100"
-                        >
-                          <option value="Utilidad">Utilidad</option>
-                          <option value="Marketing">Marketing</option>
-                          <option value="Autenticación">Autenticación</option>
-                        </select>
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-200">
-                          {lang === 'es' ? 'Idioma' : 'Language'}
-                        </label>
-                        <select
-                          value={tplLang}
-                          onChange={(e) => setTplLang(e.target.value)}
-                          className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-[#1e3a2f] focus:outline-none dark:border-slate-700 dark:bg-[#0c1411] dark:text-slate-100"
-                        >
-                          <option value="ES">ES (Español)</option>
-                          <option value="EN">EN (English)</option>
-                        </select>
-                      </div>
-                    </div>
-
-                    <div>
-                      <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-200">
-                        {lang === 'es' ? 'Texto y variables ({{1}}, {{2}}...)' : 'Body text & variables ({{1}}, {{2}}...)'}
-                      </label>
-                      <textarea
-                        rows={3}
-                        value={tplBody}
-                        onChange={(e) => setTplBody(e.target.value)}
-                        className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-[#1e3a2f] focus:outline-none dark:border-slate-700 dark:bg-[#0c1411] dark:text-slate-100"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-200">
-                        {lang === 'es' ? 'Botón interactivo' : 'Interactive CTA button'}
-                      </label>
-                      <input
-                        type="text"
-                        value={tplButton}
-                        onChange={(e) => setTplButton(e.target.value)}
-                        className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-[#1e3a2f] focus:outline-none dark:border-slate-700 dark:bg-[#0c1411] dark:text-slate-100"
-                      />
-                    </div>
-
-                    <button
-                      id="crm-tpl-submit-btn"
-                      type="submit"
-                      className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#1e3a2f] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#2d351f] dark:bg-[#7cb342] dark:text-[#0b110f] dark:hover:bg-[#99c047]"
-                    >
-                      <Send className="h-3.5 w-3.5" />
-                      <span>
-                        {lang === 'es'
-                          ? 'Enviar a revisión Meta (simulación vía n8n)'
-                          : 'Submit to Meta review (n8n simulation)'}
-                      </span>
-                    </button>
-
-                    {tplNotice && (
-                      <p className="rounded-lg border border-[#7cb342]/30 bg-[#7cb342]/10 px-3 py-2 text-xs font-medium text-[#1e3a2f] dark:text-[#99c047]">
-                        {tplNotice}
-                      </p>
-                    )}
-                  </form>
-
-                  {/* Template Status List */}
-                  <div className="space-y-3 lg:col-span-6">
-                    <div className="flex items-center justify-between text-xs font-bold text-slate-900 dark:text-white">
-                      <span>
-                        {lang === 'es'
-                          ? 'Estado de plantillas sincronizadas con Meta'
-                          : 'Template approval status synced with Meta'}
-                      </span>
-                      <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                        {templates.length} {lang === 'es' ? 'plantillas' : 'templates'}
-                      </span>
-                    </div>
-
-                    <div className="space-y-2.5">
-                      {templates.map((tpl) => (
+                    {/* Recent Calls Table */}
+                    <div className="mt-5 space-y-2">
+                      {industry.recentCalls.map((call) => (
                         <div
-                          key={tpl.id}
-                          className="rounded-xl border border-slate-200 bg-[#f8fafc] p-3.5 dark:border-slate-800 dark:bg-[#0c1411]"
+                          key={call.caller}
+                          className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-4 py-3 text-xs dark:border-slate-800 dark:bg-[#131e1a]"
                         >
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <code className="text-xs font-bold text-slate-900 dark:text-white">
-                              {tpl.name}
-                            </code>
-                            <span
-                              className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10.5px] font-semibold ${statusBadgeStyle(
-                                tpl.status
-                              )}`}
-                            >
-                              {tpl.status === 'Aprobada' && <CheckCircle2 className="h-3 w-3" />}
-                              {tpl.status === 'Pendiente' && <Clock className="h-3 w-3" />}
-                              {tpl.status === 'Rechazada' && <XCircle className="h-3 w-3" />}
-                              {translateStatus(tpl.status)}
+                          <div>
+                            <div className="font-bold text-slate-900 dark:text-white">
+                              {call.caller}
+                            </div>
+                            <div className="text-slate-500 dark:text-slate-400">
+                              {call.topic[lang]}
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-3">
+                            <span className="font-medium text-slate-500 dark:text-slate-400">
+                              {call.duration}
                             </span>
-                          </div>
-                          <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
-                            {tpl.category} · {tpl.language}
-                          </div>
-                          <p className="mt-2 rounded-lg bg-white p-2.5 text-xs text-slate-700 border border-slate-200/70 dark:border-slate-800 dark:bg-[#131e1a] dark:text-slate-200">
-                            {tpl.body}
-                          </p>
-                          <div className="mt-2">
-                            <span className="inline-block rounded border border-[#7cb342]/40 bg-[#7cb342]/10 px-2.5 py-0.5 text-[10.5px] font-semibold text-[#1e3a2f] dark:text-[#99c047]">
-                              {tpl.button}
+                            <span className="rounded-md bg-[#7cb342]/15 px-2 py-0.5 font-semibold text-[#1e3a2f] dark:text-[#99c047]">
+                              {call.status[lang]}
                             </span>
                           </div>
                         </div>
                       ))}
                     </div>
                   </div>
-                </div>
+                )}
+
+                {/* SCREEN 2: Contacts & Partners */}
+                {activeScreen === 'contacts' && (
+                  <div>
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white">
+                          {lang === 'es' ? 'Gestión de contactos y socios' : 'Contacts & partners directory'}
+                        </h3>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                          {lang === 'es'
+                            ? 'Filtra clientes, pacientes o socios con su historial y etiquetas asociadas.'
+                            : 'Filter clients, patients, or partners with their recent history and assigned tags.'}
+                        </p>
+                      </div>
+                      <div className="relative w-full sm:w-60">
+                        <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+                        <input
+                          type="search"
+                          value={contactSearch}
+                          onChange={(e) => setContactSearch(e.target.value)}
+                          placeholder={lang === 'es' ? 'Buscar contacto...' : 'Search contact...'}
+                          className="w-full rounded-lg border border-slate-300 bg-white py-1.5 pr-3 pl-8 text-xs text-slate-900 focus:border-[#1e3a2f] focus:outline-none dark:border-slate-700 dark:bg-[#0c1411] dark:text-slate-100"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="mt-5 space-y-3">
+                      {filteredContacts.map((c) => (
+                        <div
+                          key={c.id}
+                          className="flex flex-col justify-between gap-3 rounded-xl border border-slate-200 bg-[#f8fafc] p-4 sm:flex-row sm:items-center dark:border-slate-800 dark:bg-[#0c1411]"
+                        >
+                          <div>
+                            <div className="text-sm font-bold text-slate-900 dark:text-white">
+                              {c.name}
+                            </div>
+                            <div className="text-xs text-slate-600 dark:text-slate-300">
+                              {c.role[lang]} · {c.phone}
+                            </div>
+                            <div className="mt-2 flex flex-wrap gap-1.5">
+                              {c.tags.map((tg) => (
+                                <span
+                                  key={tg}
+                                  className="rounded-md bg-[#1e3a2f]/10 px-2 py-0.5 text-[11px] font-semibold text-[#1e3a2f] dark:bg-[#7cb342]/18 dark:text-[#99c047]"
+                                >
+                                  #{tg}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                          <div className="text-xs text-slate-500 sm:text-right dark:text-slate-400">
+                            <span className="block text-[10.5px] uppercase tracking-wide">
+                              {lang === 'es' ? 'Última actividad' : 'Last activity'}
+                            </span>
+                            <strong className="text-slate-800 dark:text-slate-200">
+                              {c.lastVisit[lang]}
+                            </strong>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* SCREEN 3: Interactive Tags */}
+                {activeScreen === 'tags' && (
+                  <div>
+                    <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white">
+                      {lang === 'es' ? 'Etiquetas y segmentación inteligente' : 'Tags & smart segmentation'}
+                    </h3>
+                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                      {lang === 'es'
+                        ? 'Crea etiquetas personalizadas para clasificar tus contactos y activar seguimientos automáticos.'
+                        : 'Create custom tags to classify contacts and trigger automated follow-ups.'}
+                    </p>
+
+                    <form onSubmit={handleAddTag} className="mt-5 flex flex-wrap gap-2">
+                      <input
+                        id="crm-new-tag-input"
+                        type="text"
+                        value={newTagInput}
+                        onChange={(e) => setNewTagInput(e.target.value)}
+                        placeholder={
+                          lang === 'es'
+                            ? 'Ej. Cliente Preferencial, Revisión Anual...'
+                            : 'e.g. Priority Client, Annual Checkup...'
+                        }
+                        className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs text-slate-900 focus:border-[#1e3a2f] focus:outline-none dark:border-slate-700 dark:bg-[#0c1411] dark:text-slate-100"
+                      />
+                      <button
+                        id="crm-add-tag-btn"
+                        type="submit"
+                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#1e3a2f] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#2d351f] dark:bg-[#7cb342] dark:text-[#0b110f]"
+                      >
+                        <Plus className="h-3.5 w-3.5" />
+                        <span>{lang === 'es' ? 'Agregar etiqueta' : 'Add tag'}</span>
+                      </button>
+                    </form>
+
+                    <div className="mt-5 flex flex-wrap gap-2">
+                      {allTags.map((tg) => {
+                        const active = selectedTagFilter === tg
+                        return (
+                          <button
+                            key={tg}
+                            type="button"
+                            onClick={() =>
+                              setSelectedTagFilter((prev) => (prev === tg ? '' : tg))
+                            }
+                            className={`cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                              active
+                                ? 'border-[#1e3a2f] bg-[#1e3a2f] text-white dark:border-[#7cb342] dark:bg-[#7cb342] dark:text-[#0b110f]'
+                                : 'border-slate-200 bg-[#f8fafc] text-slate-700 hover:border-[#7cb342] dark:border-slate-700 dark:bg-[#0c1411] dark:text-slate-200'
+                            }`}
+                          >
+                            #{tg}
+                          </button>
+                        )
+                      })}
+                    </div>
+
+                    <div className="mt-6 rounded-xl border border-slate-200 bg-[#f8fafc] p-4 text-xs text-slate-600 dark:border-slate-800 dark:bg-[#0c1411] dark:text-slate-300">
+                      <strong className="text-slate-900 dark:text-white">
+                        {lang === 'es' ? 'Total de etiquetas activas:' : 'Total active tags:'}{' '}
+                        {allTags.length}
+                      </strong>
+                      <p className="mt-1">
+                        {lang === 'es'
+                          ? 'Cada etiqueta puede disparar recordatorios, encuestas o asignaciones automáticas a un asesor.'
+                          : 'Each tag can automatically trigger reminders, surveys, or assignment to a specialized advisor.'}
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {/* SCREEN 4: Bot Q&A Configuration */}
+                {activeScreen === 'bot-qa' && (
+                  <div>
+                    <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white">
+                      {lang === 'es'
+                        ? 'Configuración de preguntas y respuestas del Bot'
+                        : 'AI Assistant Q&A configuration'}
+                    </h3>
+                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                      {lang === 'es'
+                        ? 'Actualiza en segundos las respuestas frecuentes que tu asistente IA entrega a tus clientes 24/7.'
+                        : 'Update the exact FAQ answers your 24/7 AI assistant shares with customers in seconds.'}
+                    </p>
+
+                    <form
+                      onSubmit={handleAddQA}
+                      className="mt-5 space-y-2.5 rounded-xl border border-slate-200 bg-[#f8fafc] p-4 dark:border-slate-800 dark:bg-[#0c1411]"
+                    >
+                      <input
+                        id="crm-qa-question"
+                        type="text"
+                        value={newQuestion}
+                        onChange={(e) => setNewQuestion(e.target.value)}
+                        placeholder={
+                          lang === 'es'
+                            ? 'Nueva pregunta frecuente (ej. ¿Aceptan convenios o pagos con tarjeta?)'
+                            : 'New frequent question (e.g. Do you accept card payments?)'
+                        }
+                        className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-[#1e3a2f] focus:outline-none dark:border-slate-700 dark:bg-[#131e1a] dark:text-slate-100"
+                      />
+                      <textarea
+                        id="crm-qa-answer"
+                        rows={2}
+                        value={newAnswer}
+                        onChange={(e) => setNewAnswer(e.target.value)}
+                        placeholder={
+                          lang === 'es'
+                            ? 'Respuesta exacta que dará tu asistente...'
+                            : 'Exact answer your assistant should give...'
+                        }
+                        className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-[#1e3a2f] focus:outline-none dark:border-slate-700 dark:bg-[#131e1a] dark:text-slate-100"
+                      />
+                      <button
+                        id="crm-add-qa-btn"
+                        type="submit"
+                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#1e3a2f] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#2d351f] dark:bg-[#7cb342] dark:text-[#0b110f]"
+                      >
+                        <Plus className="h-3.5 w-3.5" />
+                        <span>
+                          {lang === 'es' ? 'Guardar respuesta en el Bot' : 'Save Bot Answer'}
+                        </span>
+                      </button>
+                    </form>
+
+                    <div className="mt-5 space-y-3">
+                      {allQA.map((qa) => (
+                        <div
+                          key={qa.id}
+                          className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-[#131e1a]"
+                        >
+                          <div className="text-xs font-bold text-[#1e3a2f] dark:text-[#99c047]">
+                            {qa.question[lang]}
+                          </div>
+                          <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                            {qa.answer[lang]}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
-            )}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* 4 Clickable CRM Pillar Cards */}
+      {/* Core CRM Advantages Cards */}
       <section
         data-proactive-section="Capacidades CRM"
         className="border-b border-slate-200/80 bg-white py-16 sm:py-20 dark:border-slate-800/80 dark:bg-[#0b110f]"
@@ -766,7 +709,7 @@ export default function CRMPage({
         <div className="mx-auto max-w-7xl px-4 lg:px-6">
           <div className="grid gap-6 md:grid-cols-2">
             {CRM_PILLARS.map((pillar) => {
-              const Icon = ICON_MAP[pillar.icon] || Layers
+              const Icon = PILLAR_ICONS[pillar.icon] || MessageSquareText
               return (
                 <article
                   key={pillar.id}
@@ -808,8 +751,8 @@ export default function CRMPage({
                           section: 'Capacidades CRM',
                           proactiveMessage:
                             lang === 'es'
-                              ? `Veo que te interesa "${pillar.title.es}" en nuestro CRM personalizado. ¿Quieres conocer tiempos de desarrollo, integraciones y costos estimados?`
-                              : `I see you are interested in "${pillar.title.en}" for our custom CRM. Would you like to review build timelines, integrations, and estimated investment?`,
+                              ? `Veo que te interesa "${pillar.title.es}". Cuéntame de qué sector es tu negocio y diseñamos una demostración adaptada a tus procesos.`
+                              : `I see you are interested in "${pillar.title.en}". Share your industry and we will tailor a live demonstration to your workflows.`,
                         })
                       }
                       className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-[#1e3a2f] px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#2d351f] dark:bg-[#7cb342] dark:text-[#0b110f] dark:hover:bg-[#99c047]"
@@ -825,7 +768,7 @@ export default function CRMPage({
         </div>
       </section>
 
-      {/* CRM Consultation Form */}
+      {/* CRM Inquiry Form (Zero pricing / plan language) */}
       <section
         id="crm-contact-form"
         data-proactive-section="Formulario CRM"
@@ -834,12 +777,12 @@ export default function CRMPage({
         <div className="mx-auto max-w-4xl px-4 lg:px-6">
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8 dark:border-slate-800 dark:bg-[#131e1a]">
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#558b2f] dark:text-[#99c047]">
-              {lang === 'es' ? 'Arquitectura CRM a la Medida' : 'Custom CRM Architecture'}
+              {lang === 'es' ? 'CRM Diseñado para tu Industria' : 'CRM Tailored to Your Industry'}
             </p>
             <h2 className="mt-1.5 font-display text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
               {lang === 'es'
-                ? 'Diseñemos tu CRM propio conectado a WhatsApp y automatizaciones'
-                : 'Let’s build your custom CRM connected to WhatsApp and automations'}
+                ? 'Solicita una demostración de CRM personalizado para tu negocio'
+                : 'Request a custom CRM demonstration for your business'}
             </h2>
             <div className="mt-6">
               <LeadForm
@@ -847,7 +790,7 @@ export default function CRMPage({
                 t={t}
                 initialService={crmOptions[0]}
                 customServiceOptions={crmOptions}
-                serviceFieldLabel={lang === 'es' ? 'Alcance CRM' : 'CRM Scope'}
+                serviceFieldLabel={lang === 'es' ? 'Industria / Enfoque CRM' : 'CRM Industry Scope'}
                 seccion="CRM Personalizado"
                 idPrefix="crm-lead"
               />

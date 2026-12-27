@@ -111,7 +111,7 @@ export const CHATBOT_TYPES = [
       en: [
         '24/7 automated order capture with zero manual transcription errors.',
         'Live catalog, inventory, and delivery lookup during the conversation.',
-        'Direct storage into your ERP, e-commerce, or CRM via REST API.',
+        'Direct storage into your ERP, e-commerce, or CRM with real-time synchronization.',
         'Instant escalation to a sales advisor for bespoke or B2B orders.',
       ],
     },

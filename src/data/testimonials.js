@@ -109,8 +109,8 @@ export const TESTIMONIALS = [
       en: '100% pipeline visibility',
     },
     quote: {
-      es: 'Fiumi desarrolló nuestro CRM a la medida conectado a WhatsApp API y webhooks internos. Cada lead entra clasificado, dispara alertas automáticas y la gerencia ve el embudo actualizado sin hojas de cálculo manuales.',
-      en: 'Fiumi built our custom CRM integrated with WhatsApp API and internal webhooks. Every lead enters classified, triggers automated workflows, and leadership tracks the live pipeline without manual spreadsheets.',
+      es: 'Fiumi desarrolló nuestro CRM a la medida conectado a WhatsApp y flujos automatizados a medida. Cada lead entra clasificado, dispara alertas automáticas y la gerencia ve el embudo actualizado sin hojas de cálculo manuales.',
+      en: 'Fiumi built our custom CRM integrated with WhatsApp and custom automated workflows. Every lead enters classified, triggers smart alerts, and leadership tracks the live pipeline without manual spreadsheets.',
     },
   },
   {

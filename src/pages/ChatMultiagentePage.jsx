@@ -184,8 +184,8 @@ export default function ChatMultiagentePage({
                       section: 'Subpágina Chat Multiagente',
                       proactiveMessage:
                         lang === 'es'
-                          ? 'Veo que estás revisando nuestra plataforma de Chat Multiagente. ¿Cuántos asesores atenderán tus chats y prefieres WhatsApp API Oficial o línea convencional?'
-                          : 'I see you are exploring our Multi-Agent Chat platform. How many advisors will manage chats, and do you prefer Official WhatsApp API or a conventional line?',
+                          ? 'Veo que estás revisando nuestra Plataforma Multiagente y de WhatsApp. ¿Cuántos asesores atenderán tus chats y prefieres WhatsApp Oficial Corporativo o línea convencional?'
+                          : 'I see you are exploring our Multi-Agent & WhatsApp Platform. How many advisors will manage chats, and do you prefer Official Corporate WhatsApp or a conventional line?',
                     })
                   }
                   className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-800 transition-colors hover:border-[#1e3a2f] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-[#99c047]"

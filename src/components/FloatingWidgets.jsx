@@ -71,31 +71,31 @@ function getProactiveCopyForContext(routePath, sectionName, lang) {
   if (routePath === '/llamadas-ia' || sectionName === 'Casos de Uso Llamadas IA') {
     return {
       section: sectionName || 'Llamadas IA',
-      service: 'Llamadas con IA & Auditoría de Calidad',
+      service: 'Llamadas con IA & Análisis de Calidad',
       message:
         lang === 'es'
-          ? '¿Te gustaría escuchar cómo automatizamos llamadas Inbound/Outbound con IA o auditar el 100% de tu operación con análisis de sentimiento y guion?'
-          : 'Would you like to explore automated Inbound/Outbound AI voice calls or 100% AI call quality auditing with sentiment and script scoring?',
+          ? '¿Te gustaría automatizar llamadas Inbound/Outbound con IA o analizar la calidad del 100% de tu operación evaluando sentimiento y guion?'
+          : 'Would you like to explore automated Inbound/Outbound AI voice calls or 100% AI call quality analysis with sentiment and script scoring?',
     }
   }
-  if (routePath === '/crm' || sectionName === 'Demo Interactiva CRM') {
+  if (routePath === '/crm' || sectionName === 'Simulador Interactivo CRM') {
     return {
       section: sectionName || 'CRM Personalizado',
       service: 'CRM Personalizado',
       message:
         lang === 'es'
-          ? '¿Quieres operar Kanban, bandeja omnicanal (Chatwoot + n8n) y plantillas oficiales de WhatsApp desde un solo CRM a medida? Cuéntame tu proceso comercial.'
-          : 'Want Kanban pipelines, an embedded omnichannel inbox (Chatwoot + n8n), and official WhatsApp templates inside one custom CRM? Tell me about your workflow.',
+          ? 'Elige una industria en el simulador de CRM para explorar en vivo las pantallas de llamadas, contactos, etiquetas y configuración del asistente.'
+          : 'Select an industry in our CRM simulator to explore live screens for calls, contacts, tags, and assistant Q&A configuration.',
     }
   }
-  if (routePath === '/apps-web' || sectionName === 'Casos Apps Web') {
+  if (routePath === '/apps-web' || sectionName === 'Galería Apps Web') {
     return {
       section: sectionName || 'Apps Web',
       service: 'Desarrollo de Aplicaciones Web',
       message:
         lang === 'es'
-          ? '¿Planeas construir un portal de clientes, un panel administrativo interno o una app web conectada a n8n y tu base de datos? Cuéntame tu idea.'
-          : 'Planning a customer portal, internal admin dashboard, or custom web app connected to n8n and your database? Share your goal and I will help scope it.',
+          ? 'Cada aplicación web que desarrollamos es 100% personalizada. ¿Buscas una mini-tienda online, portal de clientes, blog corporativo o panel administrativo?'
+          : 'Every web app we build is 100% custom. Are you looking for an online mini-store, client portal, corporate blog, or operations dashboard?',
     }
   }
   return null
@@ -225,7 +225,7 @@ export default function FloatingWidgets({
     [currentRoute, setChatOpen]
   )
 
-  // Handle explicit "Consultar con IA" triggers from any card, modal, or page
+  // Handle explicit "Consultar con IA" triggers OR live CRM Simulator module explanations
   useEffect(() => {
     if (!pendingPrompt) return
     const promptData = pendingPrompt
@@ -237,18 +237,20 @@ export default function FloatingWidgets({
     const proactiveMsg =
       promptData.proactiveMessage ||
       (lang === 'es'
-        ? `Veo que te interesa ${promptData.service || promptData.section || 'nuestras soluciones'}. ¿Te gustaría conocer alcance, integraciones y recibir una cotización estimada?`
-        : `I see you are interested in ${promptData.service || promptData.section || 'our solutions'}. Would you like to review scope, integrations, and an estimate?`)
+        ? `Veo que te interesa ${promptData.service || promptData.section || 'nuestras soluciones'}. ¿Te gustaría conocer alcance, integraciones y recibir una propuesta a la medida?`
+        : `I see you are interested in ${promptData.service || promptData.section || 'our solutions'}. Would you like to review scope, integrations, and a tailored proposal?`)
+
+    const shouldOpen = promptData.openWidget !== undefined ? promptData.openWidget : true
 
     triggerProactiveAssistant({
       message: proactiveMsg,
       page: pageHash,
       section: promptData.section || 'Consultar con IA',
       service: promptData.service || '',
-      openWidget: true,
+      openWidget: shouldOpen || chatOpen,
       force: true,
     })
-  }, [pendingPrompt, clearPendingPrompt, currentRoute, lang, triggerProactiveAssistant])
+  }, [pendingPrompt, clearPendingPrompt, currentRoute, lang, chatOpen, triggerProactiveAssistant])
 
   // Automatic proactive trigger on subpage dwell (Call Center, Chatbot, Blog)
   useEffect(() => {

@@ -117,7 +117,7 @@ export const CHAT_MULTIAGENTE_PILLARS = [
 ]
 
 export const CHAT_MULTIAGENTE_CHANNELS = [
-  { name: 'WhatsApp API Oficial', tag: { es: 'Principal', en: 'Primary' } },
+  { name: 'WhatsApp Oficial Corporativo', tag: { es: 'Principal', en: 'Primary' } },
   { name: 'WhatsApp Convencional', tag: { es: 'Número propio', en: 'Own number' } },
   { name: 'Instagram DM', tag: { es: 'Redes', en: 'Social' } },
   { name: 'Facebook Messenger', tag: { es: 'Redes', en: 'Social' } },
