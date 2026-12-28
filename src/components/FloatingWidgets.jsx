@@ -15,7 +15,7 @@ import {
 } from '../utils/webhook'
 
 const INACTIVITY_TIMEOUT_MS = 3 * 60 * 1000 // 3 minutos (180 segundos)
-const MESSAGE_DEBOUNCE_MS = 4000 // 4 segundos de buffer/debounce antes del POST
+const MESSAGE_DEBOUNCE_MS = 6000 // 6 segundos de buffer/debounce antes del POST
 
 function getProactiveCopyForContext(routePath, sectionName, lang) {
   if (routePath === '/call-center' || sectionName === 'Servicios de Call Center') {
@@ -750,7 +750,7 @@ export default function FloatingWidgets({
     pendingMessagesRef.current.push(trimmed)
     setIsBuffering(true)
 
-    // 3. Reset 4-second debounce timer cleanly with clearTimeout + setTimeout
+    // 3. Reset 6-second debounce timer cleanly with clearTimeout + setTimeout
     if (debounceTimerRef.current) {
       clearTimeout(debounceTimerRef.current)
       debounceTimerRef.current = null
@@ -758,6 +758,22 @@ export default function FloatingWidgets({
     debounceTimerRef.current = setTimeout(() => {
       flushPendingMessages()
     }, MESSAGE_DEBOUNCE_MS)
+  }
+
+  function restartDebounceTimerIfPending() {
+    if (pendingMessagesRef.current.length === 0) return
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current)
+      debounceTimerRef.current = null
+    }
+    debounceTimerRef.current = setTimeout(() => {
+      flushPendingMessages()
+    }, MESSAGE_DEBOUNCE_MS)
+  }
+
+  function handleInputChange(e) {
+    setInput(e.target.value)
+    restartDebounceTimerIfPending()
   }
 
   function handleSubmit(e) {
@@ -948,7 +964,8 @@ export default function FloatingWidgets({
                 id="ai-chat-input"
                 type="text"
                 value={input}
-                onChange={(e) => setInput(e.target.value)}
+                onChange={handleInputChange}
+                onInput={restartDebounceTimerIfPending}
                 placeholder={t.widgets.aiPlaceholder}
                 className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#1e3a2f] focus:bg-white focus:outline-none sm:text-[13px] dark:border-slate-700 dark:bg-[#0b120f] dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-[#99c047]"
               />
