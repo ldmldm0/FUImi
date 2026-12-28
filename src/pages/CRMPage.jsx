@@ -552,8 +552,9 @@ export default function CRMPage({
                 <LeadForm
                   lang={lang}
                   t={t}
-                  section="CRM Personalizado"
-                  defaultService={
+                  seccion="CRM Personalizado"
+                  idPrefix="crm-lead"
+                  initialService={
                     selectedRequestIndustry ||
                     (lang === 'es'
                       ? 'CRMs Personalizados & Automatizaciones de Procesos'

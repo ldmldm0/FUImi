@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Bot, X, Send, Sparkles, Loader2 } from 'lucide-react'
+import { X, Send, Sparkles, Loader2 } from 'lucide-react'
 import { CONTACT_INFO } from '../data/translations'
 import {
   sendChatWebhook,
@@ -448,8 +448,13 @@ export default function FloatingWidgets({
             {/* Compact Header */}
             <div className="flex shrink-0 items-center justify-between gap-2 bg-[#1e3a2f] px-4 py-3 text-white dark:bg-[#0b1310] dark:border-b dark:border-slate-800">
               <div className="flex min-w-0 items-center gap-2.5">
-                <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#7cb342]/20 text-[#99c047]">
-                  <Bot className="h-4.5 w-4.5" />
+                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white p-1 shadow-xs ring-1 ring-white/30">
+                  <img
+                    id="ai-chat-header-logo"
+                    src="./images/brand/favicon-192.jpg"
+                    alt="Fiumi Connect"
+                    className="h-full w-full object-contain"
+                  />
                 </span>
                 <div className="min-w-0">
                   <div className="truncate font-display text-xs font-bold text-white sm:text-sm">

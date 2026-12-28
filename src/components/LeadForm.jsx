@@ -57,7 +57,7 @@ export default function LeadForm({
         email,
         telefono,
         servicio: servicio || otherLabel,
-        que_vende: mensaje,
+        mensaje,
         idioma: lang,
         seccion,
       })

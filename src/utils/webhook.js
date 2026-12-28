@@ -223,33 +223,39 @@ export async function sendChatWebhook({
 }
 
 /**
- * Envía leads de los formularios web (modal Demo/Contacto, Call Center, Chatbot, Footer).
+ * Envía leads de TODOS los formularios web ("Pide un demo", "Contacto", "Cotiza tu campaña", etc.)
+ * al webhook principal de Fiumi Connect.
  */
 export async function submitContactWebhook({
-  nombre,
+  nombre = '',
   empresa = '',
-  email,
-  telefono,
-  servicio,
-  que_vende,
+  email = '',
+  telefono = '',
+  servicio = '',
+  mensaje = '',
+  que_vende = '',
   idioma = 'es',
-  seccion = 'Contacto / Demo',
+  seccion = '',
 }) {
   const sessionId = getSessionId()
+  const currentRouteOrHash =
+    typeof window !== 'undefined'
+      ? window.location.hash || window.location.pathname || '#/'
+      : seccion || '#/'
+  const cleanMessage = (mensaje || que_vende || '').trim()
+
   const payload = {
     origen: 'formulario_web',
-    sessionId,
     session_id: sessionId,
     nombre: nombre.trim(),
     empresa: empresa.trim(),
     email: email.trim(),
     telefono: telefono.trim(),
     servicio: servicio.trim(),
-    que_vende: que_vende.trim(),
-    idioma,
-    seccion,
+    mensaje: cleanMessage,
+    seccion: currentRouteOrHash,
     url: typeof window !== 'undefined' ? window.location.href : 'https://fiumiconnect.com/',
-    timestamp: new Date().toISOString(),
+    idioma,
   }
 
   const res = await fetch(MAIN_AGENT_WEBHOOK_URL, {
