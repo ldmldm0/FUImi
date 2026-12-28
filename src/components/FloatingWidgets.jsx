@@ -12,6 +12,7 @@ import {
 } from '../utils/webhook'
 
 const INACTIVITY_TIMEOUT_MS = 3 * 60 * 1000 // 3 minutos (180 segundos)
+const MESSAGE_DEBOUNCE_MS = 4000 // 4 segundos de buffer/debounce antes del POST
 
 function getProactiveCopyForContext(routePath, sectionName, lang) {
   if (routePath === '/call-center' || sectionName === 'Servicios de Call Center') {
@@ -121,6 +122,7 @@ export default function FloatingWidgets({
   ])
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
+  const [isBuffering, setIsBuffering] = useState(false)
   const [activeContext, setActiveContext] = useState({
     page: '#/',
     section: 'Inicio',
@@ -134,6 +136,12 @@ export default function FloatingWidgets({
   const lastAssistantMessageRef = useRef(getLastAssistantContext())
   const messagesRef = useRef(messages)
   const isMountedRef = useRef(true)
+
+  // In-memory message debounce buffer (4s) — never persisted to localStorage, no setInterval
+  const pendingMessagesRef = useRef([])
+  const debounceTimerRef = useRef(null)
+  const bufferedContextRef = useRef(null)
+  const isSendingRef = useRef(false)
 
   // Inactivity close timer state (3 min / 180s)
   const hasUserSentMessageRef = useRef(false)
@@ -160,6 +168,11 @@ export default function FloatingWidgets({
     isMountedRef.current = true
     return () => {
       isMountedRef.current = false
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current)
+        debounceTimerRef.current = null
+      }
+      pendingMessagesRef.current = []
     }
   }, [])
 
@@ -238,12 +251,14 @@ export default function FloatingWidgets({
     }
   }, [triggerInactivityClose])
 
+  const isTyping = isBuffering || loading
+
   // Auto-scroll to latest message
   useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight
     }
-  }, [messages, loading, chatOpen])
+  }, [messages, isTyping, chatOpen])
 
   // Clear stale proactive toast whenever route or language changes
   useEffect(() => {
@@ -460,45 +475,53 @@ export default function FloatingWidgets({
     ).trim()
   }
 
-  async function dispatchUserMessage(text) {
-    const trimmed = text.trim()
-    if (!trimmed || loading) return
+  async function flushPendingMessages() {
+    debounceTimerRef.current = null
 
-    // If previous session was already closed due to inactivity, start a fresh session_id
-    if (sessionClosedRef.current) {
-      resetSessionId()
-      sessionClosedRef.current = false
+    if (isSendingRef.current) {
+      // Wait for current request to finish; its finally block will reschedule cleanly
+      return
     }
 
-    hasUserSentMessageRef.current = true
-    resetInactivityTimer()
-
-    // Capture the last visible assistant message BEFORE mutating UI state
-    const contextoPrevio = resolveLatestAssistantContext()
-    if (contextoPrevio) {
-      lastAssistantMessageRef.current = contextoPrevio
-      saveLastAssistantContext(contextoPrevio)
+    if (pendingMessagesRef.current.length === 0) {
+      if (isMountedRef.current) setIsBuffering(false)
+      return
     }
 
-    const userMsg = {
-      id: `u_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-      role: 'user',
-      text: trimmed,
+    const mensajeCombinado = pendingMessagesRef.current.join('\n')
+    // Empty the queue IMMEDIATELY BEFORE fetch to prevent duplicate sends or loops
+    pendingMessagesRef.current = []
+
+    const batchCtx = bufferedContextRef.current || {
+      contextoPrevio: resolveLatestAssistantContext(),
+      seccion: activeContextRef.current?.section || 'General',
+      idioma: langRef.current || 'es',
+      page:
+        activeContextRef.current?.page ||
+        (typeof window !== 'undefined' ? window.location.hash || '#/' : '#/'),
+      service: activeContextRef.current?.service || '',
+    }
+    bufferedContextRef.current = null
+
+    if (!mensajeCombinado.trim()) {
+      if (isMountedRef.current) setIsBuffering(false)
+      return
     }
 
-    setMessages((prev) => [...prev, userMsg])
-    setInput('')
-    setProactiveBanner(null)
-    setLoading(true)
+    isSendingRef.current = true
+    if (isMountedRef.current) {
+      setIsBuffering(false)
+      setLoading(true)
+    }
 
     try {
       const data = await sendChatWebhook({
-        mensaje: trimmed,
-        contexto_previo: contextoPrevio,
-        seccion: activeContext.section || 'General',
-        idioma: lang,
-        page: activeContext.page || (typeof window !== 'undefined' ? window.location.hash || '#/' : '#/'),
-        service: activeContext.service || '',
+        mensaje: mensajeCombinado,
+        contexto_previo: batchCtx.contextoPrevio,
+        seccion: batchCtx.seccion,
+        idioma: batchCtx.idioma,
+        page: batchCtx.page,
+        service: batchCtx.service,
       })
 
       const multiMessages =
@@ -547,10 +570,73 @@ export default function FloatingWidgets({
         ])
       }
     } finally {
+      isSendingRef.current = false
       if (isMountedRef.current) {
         setLoading(false)
       }
+      // If user queued new messages while the previous request was in flight, schedule a fresh debounce
+      if (isMountedRef.current && pendingMessagesRef.current.length > 0 && !debounceTimerRef.current) {
+        setIsBuffering(true)
+        debounceTimerRef.current = setTimeout(() => {
+          flushPendingMessages()
+        }, MESSAGE_DEBOUNCE_MS)
+      }
     }
+  }
+
+  function dispatchUserMessage(text) {
+    const trimmed = text.trim()
+    if (!trimmed) return
+
+    // If previous session was already closed due to inactivity, start a fresh session_id
+    if (sessionClosedRef.current) {
+      resetSessionId()
+      sessionClosedRef.current = false
+    }
+
+    hasUserSentMessageRef.current = true
+    resetInactivityTimer()
+
+    // Capture the last visible assistant message BEFORE mutating UI state on the first message of the batch
+    if (pendingMessagesRef.current.length === 0) {
+      const contextoPrevio = resolveLatestAssistantContext()
+      if (contextoPrevio) {
+        lastAssistantMessageRef.current = contextoPrevio
+        saveLastAssistantContext(contextoPrevio)
+      }
+      bufferedContextRef.current = {
+        contextoPrevio,
+        seccion: activeContextRef.current?.section || 'General',
+        idioma: langRef.current || 'es',
+        page:
+          activeContextRef.current?.page ||
+          (typeof window !== 'undefined' ? window.location.hash || '#/' : '#/'),
+        service: activeContextRef.current?.service || '',
+      }
+    }
+
+    // 1. Display user's message bubble immediately in chat history
+    const userMsg = {
+      id: `u_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      role: 'user',
+      text: trimmed,
+    }
+    setMessages((prev) => [...prev, userMsg])
+    setInput('')
+    setProactiveBanner(null)
+
+    // 2. Append to in-memory queue (never persisted in localStorage)
+    pendingMessagesRef.current.push(trimmed)
+    setIsBuffering(true)
+
+    // 3. Reset 4-second debounce timer cleanly with clearTimeout + setTimeout
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current)
+      debounceTimerRef.current = null
+    }
+    debounceTimerRef.current = setTimeout(() => {
+      flushPendingMessages()
+    }, MESSAGE_DEBOUNCE_MS)
   }
 
   function handleSubmit(e) {
@@ -560,7 +646,7 @@ export default function FloatingWidgets({
 
   const lastMessage = messages[messages.length - 1]
   const showProactiveReplyChips =
-    lastMessage && lastMessage.isProactive && !loading
+    lastMessage && lastMessage.isProactive && !isTyping
 
   const proactiveReplyChips =
     lang === 'es'
@@ -706,7 +792,7 @@ export default function FloatingWidgets({
               )}
 
               {/* Quick suggestion chips on fresh conversation */}
-              {messages.length === 1 && !loading && (
+              {messages.length === 1 && !isTyping && (
                 <div className="flex flex-wrap gap-1.5 pt-1">
                   {t.widgets.aiQuickPrompts.map((prompt) => (
                     <button
@@ -721,7 +807,7 @@ export default function FloatingWidgets({
                 </div>
               )}
 
-              {loading && (
+              {isTyping && (
                 <div className="flex justify-start">
                   <div className="inline-flex items-center gap-2 rounded-xl rounded-bl-xs border border-slate-200 bg-white px-3.5 py-2 text-xs text-slate-600 dark:border-slate-700 dark:bg-[#16241f] dark:text-slate-300">
                     <Loader2 className="h-3.5 w-3.5 animate-spin text-[#7cb342]" />
@@ -743,13 +829,12 @@ export default function FloatingWidgets({
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder={t.widgets.aiPlaceholder}
-                disabled={loading}
                 className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#1e3a2f] focus:bg-white focus:outline-none sm:text-[13px] dark:border-slate-700 dark:bg-[#0b120f] dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-[#99c047]"
               />
               <button
                 id="ai-chat-send-btn"
                 type="submit"
-                disabled={loading || !input.trim()}
+                disabled={!input.trim()}
                 aria-label={t.widgets.aiSendAria}
                 className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-[#1e3a2f] text-white transition-colors hover:bg-[#2d351f] disabled:cursor-not-allowed disabled:opacity-45 dark:bg-[#7cb342] dark:text-[#0b110f] dark:hover:bg-[#99c047]"
               >
