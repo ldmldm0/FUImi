@@ -7,7 +7,7 @@ export const MAIN_AGENT_WEBHOOK_URL =
   'https://b2b-n8n.c4adol.easypanel.host/webhook/fiumi-chatbot'
 
 export const PROACTIVE_CONTEXT_WEBHOOK_URL =
-  import.meta.env.VITE_PROACTIVE_CONTEXT_WEBHOOK_URL ||
+  import.meta.env?.VITE_PROACTIVE_CONTEXT_WEBHOOK_URL ||
   'https://b2b-n8n.c4adol.easypanel.host/webhook/fiumi-chatbot'
 
 // Export alias para compatibilidad
@@ -15,8 +15,27 @@ export const FIUMI_WEBHOOK_URL = MAIN_AGENT_WEBHOOK_URL
 
 const SESSION_UUID_KEY = 'fiumi_session_uuid_v1'
 const SENT_PROACTIVE_KEY = 'fiumi_proactive_sent_v1'
+const LAST_ASSISTANT_CONTEXT_KEY = 'fiumi_last_assistant_context_v1'
 
 let lastProactiveSignature = ''
+
+export function saveLastAssistantContext(text) {
+  const clean = (text || '').trim()
+  if (!clean) return
+  try {
+    sessionStorage.setItem(LAST_ASSISTANT_CONTEXT_KEY, clean)
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function getLastAssistantContext() {
+  try {
+    return (sessionStorage.getItem(LAST_ASSISTANT_CONTEXT_KEY) || '').trim()
+  } catch {
+    return ''
+  }
+}
 
 function generateUUIDv4() {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -133,6 +152,8 @@ export async function sendProactiveContextWebhook({
     }
   }
 
+  saveLastAssistantContext(meta.cleanMessage)
+
   const payload = {
     event: 'proactive_message_sent',
     sessionId: meta.sessionId,
@@ -159,11 +180,12 @@ export async function sendProactiveContextWebhook({
 }
 
 /**
- * Envía el mensaje del usuario al agente principal en n8n utilizando el mismo sessionId
- * para recuperar desde Postgres el mensaje proactivo previo.
+ * Envía el mensaje del usuario al agente principal en n8n incluyendo siempre
+ * el campo `contexto_previo` con el último mensaje visible del asistente.
  */
 export async function sendChatWebhook({
   mensaje,
+  contexto_previo = '',
   seccion = 'General',
   idioma = 'es',
   page = '',
@@ -173,21 +195,25 @@ export async function sendChatWebhook({
   const resolvedPage =
     page ||
     (typeof window !== 'undefined' ? window.location.hash || '#/' : '#/')
+  const resolvedContextoPrevio = (
+    contexto_previo || getLastAssistantContext() || ''
+  ).trim()
 
   const payload = {
     origen: 'chat',
-    sessionId,
     session_id: sessionId,
+    sessionId,
     evento: 'mensaje',
     mensaje,
+    contexto_previo: resolvedContextoPrevio,
     seccion,
+    url: typeof window !== 'undefined' ? window.location.href : 'https://fiumiconnect.com/',
     idioma,
     context: {
       page: resolvedPage,
       section: seccion,
       service,
     },
-    url: typeof window !== 'undefined' ? window.location.href : 'https://fiumiconnect.com/',
     timestamp: new Date().toISOString(),
   }
 
@@ -203,7 +229,7 @@ export async function sendChatWebhook({
 
   const text = await res.text()
   if (!text) {
-    return { respuesta: '' }
+    return { respuesta: '', mensajes: [] }
   }
 
   try {
@@ -216,9 +242,14 @@ export async function sendChatWebhook({
       obj.message ??
       obj.text ??
       (typeof obj === 'string' ? obj : '')
-    return { ...obj, respuesta: reply }
+    const mensajes = Array.isArray(obj.mensajes)
+      ? obj.mensajes
+          .map((item) => (typeof item === 'string' ? item.trim() : ''))
+          .filter(Boolean)
+      : []
+    return { ...obj, respuesta: reply, mensajes }
   } catch {
-    return { respuesta: text }
+    return { respuesta: text, mensajes: [] }
   }
 }
 

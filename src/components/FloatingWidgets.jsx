@@ -5,6 +5,8 @@ import {
   sendChatWebhook,
   sendProactiveContextWebhook,
   reserveProactiveSignature,
+  saveLastAssistantContext,
+  getLastAssistantContext,
 } from '../utils/webhook'
 
 function getProactiveCopyForContext(routePath, sectionName, lang) {
@@ -125,6 +127,20 @@ export default function FloatingWidgets({
   const scrollRef = useRef(null)
   const inputRef = useRef(null)
   const lastLocalProactiveRef = useRef('')
+  const lastAssistantMessageRef = useRef(getLastAssistantContext())
+  const messagesRef = useRef(messages)
+  const isMountedRef = useRef(true)
+
+  useEffect(() => {
+    messagesRef.current = messages
+  }, [messages])
+
+  useEffect(() => {
+    isMountedRef.current = true
+    return () => {
+      isMountedRef.current = false
+    }
+  }, [])
 
   // Auto-scroll to latest message
   useEffect(() => {
@@ -140,15 +156,20 @@ export default function FloatingWidgets({
 
   /**
    * Core proactive trigger:
-   * 1. Reserves anti-duplicate signature synchronously and displays the exact assistant
-   *    message immediately in the chat UI (and banner if closed).
-   * 2. Sends POST to PROACTIVE_CONTEXT_WEBHOOK_URL (n8n -> Postgres memory)
-   *    BEFORE the user replies.
+   * 1. Persists the exact assistant/proactive message in ref + sessionStorage so
+   *    `contexto_previo` is ALWAYS available when the user replies.
+   * 2. Reserves anti-duplicate signature synchronously and displays the message
+   *    immediately in the chat UI (and banner if closed).
+   * 3. Sends POST to PROACTIVE_CONTEXT_WEBHOOK_URL in parallel.
    */
   const triggerProactiveAssistant = useCallback(
     ({ message, page, section, service = '', openWidget = false, force = false }) => {
       const cleanMsg = (message || '').trim()
       if (!cleanMsg) return
+
+      // Always store the latest proactive/local assistant message immediately
+      lastAssistantMessageRef.current = cleanMsg
+      saveLastAssistantContext(cleanMsg)
 
       const resolvedPage =
         page ||
@@ -323,9 +344,36 @@ export default function FloatingWidgets({
     }
   }, [currentRoute, lang, triggerProactiveAssistant])
 
+  function resolveLatestAssistantContext() {
+    const history = messagesRef.current || []
+    for (let i = history.length - 1; i >= 0; i -= 1) {
+      const item = history[i]
+      if (item && item.role === 'assistant' && !item.isError) {
+        const text = item.isWelcome ? t.widgets.aiWelcome : item.text
+        if (typeof text === 'string' && text.trim()) {
+          return text.trim()
+        }
+      }
+    }
+    return (
+      lastAssistantMessageRef.current ||
+      proactiveBanner?.message ||
+      getLastAssistantContext() ||
+      t.widgets.aiWelcome ||
+      ''
+    ).trim()
+  }
+
   async function dispatchUserMessage(text) {
     const trimmed = text.trim()
     if (!trimmed || loading) return
+
+    // Capture the last visible assistant message BEFORE mutating UI state
+    const contextoPrevio = resolveLatestAssistantContext()
+    if (contextoPrevio) {
+      lastAssistantMessageRef.current = contextoPrevio
+      saveLastAssistantContext(contextoPrevio)
+    }
 
     const userMsg = {
       id: `u_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
@@ -341,36 +389,62 @@ export default function FloatingWidgets({
     try {
       const data = await sendChatWebhook({
         mensaje: trimmed,
+        contexto_previo: contextoPrevio,
         seccion: activeContext.section || 'General',
         idioma: lang,
         page: activeContext.page || (typeof window !== 'undefined' ? window.location.hash || '#/' : '#/'),
         service: activeContext.service || '',
       })
 
-      const replyText =
-        data && typeof data.respuesta === 'string' && data.respuesta.trim()
-          ? data.respuesta.trim()
-          : t.widgets.aiFallbackReply
+      const multiMessages =
+        data && Array.isArray(data.mensajes)
+          ? data.mensajes
+              .map((part) => (typeof part === 'string' ? part.trim() : ''))
+              .filter(Boolean)
+          : []
 
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `a_${Date.now()}`,
-          role: 'assistant',
-          text: replyText,
-        },
-      ])
+      const bubblesToRender =
+        multiMessages.length > 0
+          ? multiMessages
+          : [
+              data && typeof data.respuesta === 'string' && data.respuesta.trim()
+                ? data.respuesta.trim()
+                : t.widgets.aiFallbackReply,
+            ]
+
+      for (let idx = 0; idx < bubblesToRender.length; idx += 1) {
+        if (!isMountedRef.current) break
+        const bubbleText = bubblesToRender[idx]
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: `a_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 6)}`,
+            role: 'assistant',
+            text: bubbleText,
+          },
+        ])
+        lastAssistantMessageRef.current = bubbleText
+        saveLastAssistantContext(bubbleText)
+
+        if (idx < bubblesToRender.length - 1) {
+          await new Promise((resolve) => setTimeout(resolve, 650))
+        }
+      }
     } catch {
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `e_${Date.now()}`,
-          role: 'assistant',
-          isError: true,
-        },
-      ])
+      if (isMountedRef.current) {
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: `e_${Date.now()}`,
+            role: 'assistant',
+            isError: true,
+          },
+        ])
+      }
     } finally {
-      setLoading(false)
+      if (isMountedRef.current) {
+        setLoading(false)
+      }
     }
   }
 
