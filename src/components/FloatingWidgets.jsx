@@ -4,10 +4,14 @@ import { CONTACT_INFO } from '../data/translations'
 import {
   sendChatWebhook,
   sendProactiveContextWebhook,
+  sendInactivityCloseWebhook,
   reserveProactiveSignature,
   saveLastAssistantContext,
   getLastAssistantContext,
+  resetSessionId,
 } from '../utils/webhook'
+
+const INACTIVITY_TIMEOUT_MS = 3 * 60 * 1000 // 3 minutos (180 segundos)
 
 function getProactiveCopyForContext(routePath, sectionName, lang) {
   if (routePath === '/call-center' || sectionName === 'Servicios de Call Center') {
@@ -131,9 +135,26 @@ export default function FloatingWidgets({
   const messagesRef = useRef(messages)
   const isMountedRef = useRef(true)
 
+  // Inactivity close timer state (3 min / 180s)
+  const hasUserSentMessageRef = useRef(false)
+  const sessionClosedRef = useRef(false)
+  const inactivityTimerRef = useRef(null)
+  const lastUserActivityAtRef = useRef(0)
+  const hiddenSinceRef = useRef(null)
+  const activeContextRef = useRef(activeContext)
+  const langRef = useRef(lang)
+
   useEffect(() => {
     messagesRef.current = messages
   }, [messages])
+
+  useEffect(() => {
+    activeContextRef.current = activeContext
+  }, [activeContext])
+
+  useEffect(() => {
+    langRef.current = lang
+  }, [lang])
 
   useEffect(() => {
     isMountedRef.current = true
@@ -141,6 +162,81 @@ export default function FloatingWidgets({
       isMountedRef.current = false
     }
   }, [])
+
+  const triggerInactivityClose = useCallback(({ useBeacon = false } = {}) => {
+    if (!hasUserSentMessageRef.current || sessionClosedRef.current) return
+    sessionClosedRef.current = true
+    if (inactivityTimerRef.current) {
+      clearTimeout(inactivityTimerRef.current)
+      inactivityTimerRef.current = null
+    }
+    sendInactivityCloseWebhook({
+      seccion: activeContextRef.current?.section || 'General',
+      idioma: langRef.current || 'es',
+      useBeacon,
+    })
+  }, [])
+
+  const resetInactivityTimer = useCallback(() => {
+    if (inactivityTimerRef.current) {
+      clearTimeout(inactivityTimerRef.current)
+      inactivityTimerRef.current = null
+    }
+    lastUserActivityAtRef.current = Date.now()
+    inactivityTimerRef.current = setTimeout(() => {
+      triggerInactivityClose({ useBeacon: false })
+    }, INACTIVITY_TIMEOUT_MS)
+  }, [triggerInactivityClose])
+
+  // Fire silent inactivity close on tab close or prolonged hidden tab
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof document === 'undefined') return
+
+    const handleUnload = () => {
+      triggerInactivityClose({ useBeacon: true })
+    }
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') {
+        hiddenSinceRef.current = Date.now()
+        if (
+          hasUserSentMessageRef.current &&
+          !sessionClosedRef.current &&
+          lastUserActivityAtRef.current > 0 &&
+          Date.now() - lastUserActivityAtRef.current >= INACTIVITY_TIMEOUT_MS
+        ) {
+          triggerInactivityClose({ useBeacon: true })
+        }
+      } else if (document.visibilityState === 'visible') {
+        const now = Date.now()
+        const idleTooLong =
+          lastUserActivityAtRef.current > 0 &&
+          now - lastUserActivityAtRef.current >= INACTIVITY_TIMEOUT_MS
+        const hiddenTooLong =
+          hiddenSinceRef.current !== null &&
+          now - hiddenSinceRef.current >= INACTIVITY_TIMEOUT_MS
+        hiddenSinceRef.current = null
+
+        if (hasUserSentMessageRef.current && !sessionClosedRef.current && (idleTooLong || hiddenTooLong)) {
+          triggerInactivityClose({ useBeacon: false })
+        }
+      }
+    }
+
+    window.addEventListener('beforeunload', handleUnload)
+    window.addEventListener('pagehide', handleUnload)
+    document.addEventListener('visibilitychange', handleVisibilityChange)
+
+    return () => {
+      window.removeEventListener('beforeunload', handleUnload)
+      window.removeEventListener('pagehide', handleUnload)
+      document.removeEventListener('visibilitychange', handleVisibilityChange)
+      if (inactivityTimerRef.current) {
+        clearTimeout(inactivityTimerRef.current)
+        inactivityTimerRef.current = null
+      }
+    }
+  }, [triggerInactivityClose])
 
   // Auto-scroll to latest message
   useEffect(() => {
@@ -367,6 +463,15 @@ export default function FloatingWidgets({
   async function dispatchUserMessage(text) {
     const trimmed = text.trim()
     if (!trimmed || loading) return
+
+    // If previous session was already closed due to inactivity, start a fresh session_id
+    if (sessionClosedRef.current) {
+      resetSessionId()
+      sessionClosedRef.current = false
+    }
+
+    hasUserSentMessageRef.current = true
+    resetInactivityTimer()
 
     // Capture the last visible assistant message BEFORE mutating UI state
     const contextoPrevio = resolveLatestAssistantContext()

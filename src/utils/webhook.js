@@ -65,6 +65,20 @@ export function getSessionId() {
   }
 }
 
+/**
+ * Genera y guarda un nuevo session_id cuando el usuario retoma el chat
+ * después de un cierre por inactividad.
+ */
+export function resetSessionId() {
+  const newId = generateUUIDv4()
+  try {
+    localStorage.setItem(SESSION_UUID_KEY, newId)
+  } catch {
+    // ignore storage errors
+  }
+  return newId
+}
+
 function getSentSet() {
   try {
     const raw = sessionStorage.getItem(SENT_PROACTIVE_KEY)
@@ -251,6 +265,55 @@ export async function sendChatWebhook({
   } catch {
     return { respuesta: text, mensajes: [] }
   }
+}
+
+/**
+ * Envía en segundo plano el evento `cierre_inactividad` tras 3 minutos sin
+ * actividad (o al cerrar/ocultar la pestaña). Nunca lanza errores visibles.
+ */
+export function sendInactivityCloseWebhook({
+  seccion = 'General',
+  idioma = 'es',
+  useBeacon = false,
+} = {}) {
+  const sessionId = getSessionId()
+  const payload = {
+    origen: 'chat',
+    session_id: sessionId,
+    evento: 'cierre_inactividad',
+    mensaje: '',
+    seccion,
+    url: typeof window !== 'undefined' ? window.location.href : 'https://fiumiconnect.com/',
+    idioma,
+  }
+  const body = JSON.stringify(payload)
+
+  try {
+    if (typeof fetch === 'function') {
+      fetch(MAIN_AGENT_WEBHOOK_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body,
+        keepalive: true,
+      }).catch(() => {
+        // Silent background close — never surface errors to UI
+      })
+      return payload
+    }
+  } catch {
+    // Fallback below if synchronous fetch throws during unload
+  }
+
+  if (useBeacon && typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
+    try {
+      const blob = new Blob([body], { type: 'application/json' })
+      navigator.sendBeacon(MAIN_AGENT_WEBHOOK_URL, blob)
+    } catch {
+      // Silent background close
+    }
+  }
+
+  return payload
 }
 
 /**
