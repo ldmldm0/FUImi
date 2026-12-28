@@ -8,7 +8,10 @@ import {
   reserveProactiveSignature,
   saveLastAssistantContext,
   getLastAssistantContext,
+  getSessionId,
   resetSessionId,
+  loadChatSession,
+  saveChatSession,
 } from '../utils/webhook'
 
 const INACTIVITY_TIMEOUT_MS = 3 * 60 * 1000 // 3 minutos (180 segundos)
@@ -117,9 +120,18 @@ export default function FloatingWidgets({
   pendingPrompt,
   clearPendingPrompt,
 }) {
-  const [messages, setMessages] = useState([
-    { id: 'welcome', role: 'assistant', isWelcome: true },
-  ])
+  // Read & validate persisted session once at widget mount
+  const initialSessionRef = useRef(null)
+  if (initialSessionRef.current === null) {
+    initialSessionRef.current = loadChatSession(INACTIVITY_TIMEOUT_MS)
+  }
+  const initialSession = initialSessionRef.current
+
+  const [messages, setMessages] = useState(() =>
+    initialSession.restored && Array.isArray(initialSession.messages)
+      ? initialSession.messages
+      : [{ id: 'welcome', role: 'assistant', isWelcome: true }]
+  )
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
   const [isBuffering, setIsBuffering] = useState(false)
@@ -133,7 +145,11 @@ export default function FloatingWidgets({
   const scrollRef = useRef(null)
   const inputRef = useRef(null)
   const lastLocalProactiveRef = useRef('')
-  const lastAssistantMessageRef = useRef(getLastAssistantContext())
+  const lastAssistantMessageRef = useRef(
+    initialSession.restored && initialSession.contexto_previo
+      ? initialSession.contexto_previo
+      : getLastAssistantContext()
+  )
   const messagesRef = useRef(messages)
   const isMountedRef = useRef(true)
 
@@ -144,13 +160,47 @@ export default function FloatingWidgets({
   const isSendingRef = useRef(false)
 
   // Inactivity close timer state (3 min / 180s)
-  const hasUserSentMessageRef = useRef(false)
+  const hasUserSentMessageRef = useRef(
+    initialSession.restored
+      ? initialSession.messages.some((m) => m && m.role === 'user')
+      : false
+  )
   const sessionClosedRef = useRef(false)
   const inactivityTimerRef = useRef(null)
-  const lastUserActivityAtRef = useRef(0)
+  const lastUserActivityAtRef = useRef(
+    initialSession.restored ? initialSession.last_activity : 0
+  )
   const hiddenSinceRef = useRef(null)
   const activeContextRef = useRef(activeContext)
   const langRef = useRef(lang)
+
+  const persistSession = useCallback(
+    ({
+      nextMessages,
+      nextLastActivity,
+      nextCerrada,
+      nextContextoPrevio,
+    } = {}) => {
+      const resolvedMessages = nextMessages ?? messagesRef.current
+      const resolvedActivity =
+        nextLastActivity ?? (lastUserActivityAtRef.current || Date.now())
+      const resolvedCerrada =
+        nextCerrada !== undefined ? Boolean(nextCerrada) : sessionClosedRef.current
+      const resolvedContext =
+        nextContextoPrevio !== undefined
+          ? nextContextoPrevio
+          : lastAssistantMessageRef.current || getLastAssistantContext() || ''
+
+      saveChatSession({
+        session_id: getSessionId(),
+        messages: resolvedMessages,
+        last_activity: resolvedActivity,
+        cerrada: resolvedCerrada,
+        contexto_previo: resolvedContext,
+      })
+    },
+    []
+  )
 
   useEffect(() => {
     messagesRef.current = messages
@@ -176,37 +226,71 @@ export default function FloatingWidgets({
     }
   }, [])
 
-  const triggerInactivityClose = useCallback(({ useBeacon = false } = {}) => {
-    if (!hasUserSentMessageRef.current || sessionClosedRef.current) return
-    sessionClosedRef.current = true
-    if (inactivityTimerRef.current) {
-      clearTimeout(inactivityTimerRef.current)
-      inactivityTimerRef.current = null
-    }
-    sendInactivityCloseWebhook({
-      seccion: activeContextRef.current?.section || 'General',
-      idioma: langRef.current || 'es',
-      useBeacon,
-    })
-  }, [])
+  const triggerInactivityClose = useCallback(
+    ({ useBeacon = false } = {}) => {
+      if (!hasUserSentMessageRef.current || sessionClosedRef.current) return
+      sessionClosedRef.current = true
+      if (inactivityTimerRef.current) {
+        clearTimeout(inactivityTimerRef.current)
+        inactivityTimerRef.current = null
+      }
+      persistSession({
+        nextCerrada: true,
+        nextLastActivity: lastUserActivityAtRef.current || Date.now(),
+      })
+      sendInactivityCloseWebhook({
+        seccion: activeContextRef.current?.section || 'General',
+        idioma: langRef.current || 'es',
+        useBeacon,
+      })
+    },
+    [persistSession]
+  )
+
+  const scheduleInactivityTimer = useCallback(
+    (delayMs) => {
+      if (inactivityTimerRef.current) {
+        clearTimeout(inactivityTimerRef.current)
+        inactivityTimerRef.current = null
+      }
+      inactivityTimerRef.current = setTimeout(() => {
+        triggerInactivityClose({ useBeacon: false })
+      }, Math.max(0, delayMs))
+    },
+    [triggerInactivityClose]
+  )
 
   const resetInactivityTimer = useCallback(() => {
-    if (inactivityTimerRef.current) {
-      clearTimeout(inactivityTimerRef.current)
-      inactivityTimerRef.current = null
-    }
     lastUserActivityAtRef.current = Date.now()
-    inactivityTimerRef.current = setTimeout(() => {
-      triggerInactivityClose({ useBeacon: false })
-    }, INACTIVITY_TIMEOUT_MS)
-  }, [triggerInactivityClose])
+    scheduleInactivityTimer(INACTIVITY_TIMEOUT_MS)
+  }, [scheduleInactivityTimer])
 
-  // Fire silent inactivity close on tab close or prolonged hidden tab
+  // If a valid active session was restored from localStorage, resume timer for the exact remaining time
+  useEffect(() => {
+    if (
+      initialSession.restored &&
+      hasUserSentMessageRef.current &&
+      !sessionClosedRef.current
+    ) {
+      scheduleInactivityTimer(initialSession.remainingMs)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // Fire silent inactivity close on prolonged hidden tab or unload when already idle >= 3 min
   useEffect(() => {
     if (typeof window === 'undefined' || typeof document === 'undefined') return
 
     const handleUnload = () => {
-      triggerInactivityClose({ useBeacon: true })
+      // Do not close active sessions on F5 reload; only close if already past inactivity window
+      if (
+        hasUserSentMessageRef.current &&
+        !sessionClosedRef.current &&
+        lastUserActivityAtRef.current > 0 &&
+        Date.now() - lastUserActivityAtRef.current >= INACTIVITY_TIMEOUT_MS
+      ) {
+        triggerInactivityClose({ useBeacon: true })
+      }
     }
 
     const handleVisibilityChange = () => {
@@ -313,13 +397,13 @@ export default function FloatingWidgets({
         service,
       })
 
-      // 1. Show message immediately in the chat UI
+      // 1. Show message immediately in the chat UI and persist session
       setMessages((prev) => {
         const last = prev[prev.length - 1]
         if (last && last.role === 'assistant' && last.text === cleanMsg) {
           return prev
         }
-        return [
+        const nextList = [
           ...prev,
           {
             id: `proactive_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
@@ -328,6 +412,17 @@ export default function FloatingWidgets({
             isProactive: true,
           },
         ]
+        messagesRef.current = nextList
+        const now = Date.now()
+        if (!hasUserSentMessageRef.current) {
+          lastUserActivityAtRef.current = now
+        }
+        persistSession({
+          nextMessages: nextList,
+          nextLastActivity: now,
+          nextContextoPrevio: cleanMsg,
+        })
+        return nextList
       })
 
       if (openWidget) {
@@ -354,7 +449,7 @@ export default function FloatingWidgets({
         alreadyReserved: true,
       })
     },
-    [currentRoute, setChatOpen]
+    [currentRoute, setChatOpen, persistSession]
   )
 
   // Handle explicit "Consultar con IA" triggers OR live CRM Simulator module explanations
@@ -543,16 +638,29 @@ export default function FloatingWidgets({
       for (let idx = 0; idx < bubblesToRender.length; idx += 1) {
         if (!isMountedRef.current) break
         const bubbleText = bubblesToRender[idx]
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: `a_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 6)}`,
-            role: 'assistant',
-            text: bubbleText,
-          },
-        ])
+        const botActivityTs = Date.now()
         lastAssistantMessageRef.current = bubbleText
         saveLastAssistantContext(bubbleText)
+        lastUserActivityAtRef.current = botActivityTs
+
+        setMessages((prev) => {
+          const nextList = [
+            ...prev,
+            {
+              id: `a_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 6)}`,
+              role: 'assistant',
+              text: bubbleText,
+            },
+          ]
+          messagesRef.current = nextList
+          persistSession({
+            nextMessages: nextList,
+            nextLastActivity: botActivityTs,
+            nextCerrada: sessionClosedRef.current,
+            nextContextoPrevio: bubbleText,
+          })
+          return nextList
+        })
 
         if (idx < bubblesToRender.length - 1) {
           await new Promise((resolve) => setTimeout(resolve, 650))
@@ -588,7 +696,7 @@ export default function FloatingWidgets({
     const trimmed = text.trim()
     if (!trimmed) return
 
-    // If previous session was already closed due to inactivity, start a fresh session_id
+    // If previous session was already closed due to inactivity, create a brand-new session_id BEFORE sending
     if (sessionClosedRef.current) {
       resetSessionId()
       sessionClosedRef.current = false
@@ -596,11 +704,14 @@ export default function FloatingWidgets({
 
     hasUserSentMessageRef.current = true
     resetInactivityTimer()
+    const userActivityTs = lastUserActivityAtRef.current || Date.now()
 
     // Capture the last visible assistant message BEFORE mutating UI state on the first message of the batch
+    let currentContext = lastAssistantMessageRef.current || getLastAssistantContext() || ''
     if (pendingMessagesRef.current.length === 0) {
       const contextoPrevio = resolveLatestAssistantContext()
       if (contextoPrevio) {
+        currentContext = contextoPrevio
         lastAssistantMessageRef.current = contextoPrevio
         saveLastAssistantContext(contextoPrevio)
       }
@@ -615,13 +726,23 @@ export default function FloatingWidgets({
       }
     }
 
-    // 1. Display user's message bubble immediately in chat history
+    // 1. Display user's message bubble immediately in chat history and persist session
     const userMsg = {
       id: `u_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
       role: 'user',
       text: trimmed,
     }
-    setMessages((prev) => [...prev, userMsg])
+    setMessages((prev) => {
+      const nextList = [...prev, userMsg]
+      messagesRef.current = nextList
+      persistSession({
+        nextMessages: nextList,
+        nextLastActivity: userActivityTs,
+        nextCerrada: false,
+        nextContextoPrevio: currentContext,
+      })
+      return nextList
+    })
     setInput('')
     setProactiveBanner(null)
 

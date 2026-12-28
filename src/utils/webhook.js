@@ -14,6 +14,7 @@ export const PROACTIVE_CONTEXT_WEBHOOK_URL =
 export const FIUMI_WEBHOOK_URL = MAIN_AGENT_WEBHOOK_URL
 
 const SESSION_UUID_KEY = 'fiumi_session_uuid_v1'
+const CHAT_SESSION_STORAGE_KEY = 'fiumi_chat_session'
 const SENT_PROACTIVE_KEY = 'fiumi_proactive_sent_v1'
 const LAST_ASSISTANT_CONTEXT_KEY = 'fiumi_last_assistant_context_v1'
 
@@ -65,9 +66,20 @@ export function getSessionId() {
   }
 }
 
+export function setSessionId(id) {
+  const clean = (id || '').trim()
+  if (!clean) return getSessionId()
+  try {
+    localStorage.setItem(SESSION_UUID_KEY, clean)
+  } catch {
+    // ignore storage errors
+  }
+  return clean
+}
+
 /**
  * Genera y guarda un nuevo session_id cuando el usuario retoma el chat
- * después de un cierre por inactividad.
+ * después de un cierre por inactividad o expiración de sesión.
  */
 export function resetSessionId() {
   const newId = generateUUIDv4()
@@ -77,6 +89,98 @@ export function resetSessionId() {
     // ignore storage errors
   }
   return newId
+}
+
+export function clearChatSession() {
+  try {
+    localStorage.removeItem(CHAT_SESSION_STORAGE_KEY)
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function saveChatSession({
+  session_id,
+  messages,
+  last_activity,
+  cerrada = false,
+  contexto_previo = '',
+}) {
+  try {
+    const record = {
+      session_id: (session_id || getSessionId()).trim(),
+      messages: Array.isArray(messages) ? messages : [],
+      last_activity: Number.isFinite(Number(last_activity))
+        ? Number(last_activity)
+        : Date.now(),
+      cerrada: Boolean(cerrada),
+      contexto_previo: (contexto_previo || '').trim(),
+    }
+    localStorage.setItem(CHAT_SESSION_STORAGE_KEY, JSON.stringify(record))
+    return record
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Lee `fiumi_chat_session` desde localStorage al iniciar el widget:
+ * - Si existe, `cerrada === false` y han pasado < 180000 ms desde `last_activity`,
+ *   restaura `session_id`, `messages`, `contexto_previo` y el tiempo restante.
+ * - En caso contrario, limpia la sesión guardada y genera un `session_id` nuevo.
+ */
+export function loadChatSession(maxAgeMs = 180000) {
+  try {
+    const raw = localStorage.getItem(CHAT_SESSION_STORAGE_KEY)
+    if (raw) {
+      const parsed = JSON.parse(raw)
+      const lastActivity = Number(parsed?.last_activity || 0)
+      const elapsed = Date.now() - lastActivity
+      const hasValidMessages =
+        Array.isArray(parsed?.messages) && parsed.messages.length > 0
+      const hasValidSessionId =
+        typeof parsed?.session_id === 'string' && parsed.session_id.trim().length > 0
+
+      if (
+        parsed &&
+        parsed.cerrada === false &&
+        hasValidSessionId &&
+        hasValidMessages &&
+        lastActivity > 0 &&
+        elapsed >= 0 &&
+        elapsed < maxAgeMs
+      ) {
+        const restoredId = setSessionId(parsed.session_id.trim())
+        const restoredContext = (parsed.contexto_previo || '').trim()
+        if (restoredContext) {
+          saveLastAssistantContext(restoredContext)
+        }
+        return {
+          restored: true,
+          session_id: restoredId,
+          messages: parsed.messages,
+          last_activity: lastActivity,
+          cerrada: false,
+          contexto_previo: restoredContext,
+          remainingMs: Math.max(0, maxAgeMs - elapsed),
+        }
+      }
+    }
+  } catch {
+    // ignore malformed storage
+  }
+
+  clearChatSession()
+  const freshId = resetSessionId()
+  return {
+    restored: false,
+    session_id: freshId,
+    messages: null,
+    last_activity: 0,
+    cerrada: false,
+    contexto_previo: '',
+    remainingMs: 0,
+  }
 }
 
 function getSentSet() {
