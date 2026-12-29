@@ -43,7 +43,9 @@ export const TRANSLATIONS = {
       eyebrow: 'Comunicación Corporativa · IA · BPO · B2B',
       title: 'Comunicación omnicanal e Inteligencia Artificial para escalar tus ventas y servicio.',
       subtitle:
-        'Fiumi Connect integra Plataforma Multiagente y WhatsApp, construcción de Agentes de IA a la medida, automatizaciones de procesos, Análisis de Calidad de Llamadas con IA, Generación de Contactos con IA (Prospekta), CRMs personalizados, Call Center y Plataforma de Envío Masivo de E-mails.',
+        'Fiumi Connect te ayuda a comunicarte con clientes y usuarios de manera efectiva, a través de diferentes canales.',
+      subtitleSecondary:
+        'Call Center, Plataforma Multiagente, Agentes de IA, Llamadas con IA, Prospekta B2B, CRMs personalizados y Mensajería Masiva en una sola operación.',
       ctaDemo: 'Pide un demo',
       ctaAi: 'Consultar con IA',
       trustLabel: 'Empresas líderes en Colombia y LATAM confían en nuestra operación',
@@ -56,6 +58,10 @@ export const TRANSLATIONS = {
       panelTitle: 'Arquitectura de Operación Fiumi',
       panelStatus: 'Operación omnicanal activa',
       panelItems: [
+        {
+          title: 'Call Center Inbound & Outbound',
+          detail: 'Gestión telefónica corporativa con indicadores, supervisión y grabación',
+        },
         {
           title: 'Plataforma Multiagente & WhatsApp Oficial',
           detail: 'Enrutamiento automático por asesor, trazabilidad y supervisión en vivo',
@@ -257,7 +263,9 @@ export const TRANSLATIONS = {
       eyebrow: 'Enterprise Communications · AI · BPO · B2B',
       title: 'Omnichannel communications and AI engineered to scale B2B sales and support.',
       subtitle:
-        'Fiumi Connect unifies our Multi-Agent & WhatsApp Platform, custom AI Agents, process automation, AI Call Quality Analysis, AI Lead Generation (Prospekta), Custom CRMs, Call Center operations, and our Enterprise Bulk Email Platform.',
+        'Fiumi Connect helps you communicate effectively with customers and users across every channel.',
+      subtitleSecondary:
+        'Call Center, Multi-Agent Platform, AI Agents, Voice AI, Prospekta B2B, Custom CRMs, and Bulk Messaging in one unified operation.',
       ctaDemo: 'Request a demo',
       ctaAi: 'Ask AI Assistant',
       trustLabel: 'Leading organizations across Colombia and LATAM trust our operations',
@@ -270,6 +278,10 @@ export const TRANSLATIONS = {
       panelTitle: 'Fiumi Operational Architecture',
       panelStatus: 'Live omnichannel operations',
       panelItems: [
+        {
+          title: 'Inbound & Outbound Call Center',
+          detail: 'Enterprise voice operations with campaign KPIs, supervision & recording',
+        },
         {
           title: 'Multi-Agent & Official WhatsApp Platform',
           detail: 'Automated advisor load balancing, traceability & live supervision',

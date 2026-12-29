@@ -34,28 +34,26 @@ export default function ServicesSection({ lang, t, onSelectService, onAskAi }) {
   return (
     <section
       id="soluciones"
-      className="scroll-mt-20 border-b border-slate-200/80 bg-white py-18 sm:py-22 dark:border-slate-800/80 dark:bg-[#0b110f]"
+      className="scroll-mt-20 border-b border-slate-200/80 bg-white pt-14 pb-18 sm:pt-16 sm:pb-20 dark:border-slate-800/80 dark:bg-[#0b110f]"
     >
       <div className="mx-auto max-w-7xl px-4 lg:px-6">
-        {/* Section header */}
-        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-          <div className="max-w-2xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#558b2f] dark:text-[#99c047]">
-              {t.services.eyebrow}
-            </p>
-            <h2 className="mt-2.5 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl lg:text-[2.15rem] dark:text-white">
-              {t.services.title}
-            </h2>
-            <p className="mt-3 text-base leading-relaxed text-slate-600 dark:text-slate-300">
-              {t.services.subtitle}
-            </p>
-          </div>
+        {/* Centered section header matching Call Center & Respaldo Comprobado */}
+        <div className="mx-auto max-w-3xl text-center">
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#558b2f] sm:text-[13px] dark:text-[#99c047]">
+            {t.services.eyebrow}
+          </p>
+          <h2 className="mt-2.5 font-display text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl lg:text-[2.45rem] dark:text-white">
+            {t.services.title}
+          </h2>
+          <p className="mt-3 text-base leading-relaxed text-slate-600 sm:text-[17px] dark:text-slate-300">
+            {t.services.subtitle}
+          </p>
 
-          {/* Clean category filter */}
+          {/* Centered clean category filter */}
           <div
             role="tablist"
             aria-label="Service categories"
-            className="flex flex-wrap items-center gap-1.5"
+            className="mt-7 flex flex-wrap items-center justify-center gap-2"
           >
             {SERVICE_CATEGORIES.map((cat) => {
               const active = activeCategory === cat.id

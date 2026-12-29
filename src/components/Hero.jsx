@@ -18,12 +18,17 @@ export default function Hero({ t, lang, onOpenContact, onAskAi }) {
               {t.hero.title}
             </h1>
 
-            <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-[17px] dark:text-slate-300">
+            <p className="mt-5 max-w-2xl text-base font-medium leading-relaxed text-slate-700 sm:text-lg dark:text-slate-200">
               {t.hero.subtitle}
             </p>
+            {t.hero.subtitleSecondary && (
+              <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-slate-500 sm:text-[15px] dark:text-slate-400">
+                {t.hero.subtitleSecondary}
+              </p>
+            )}
 
             {/* Primary & Secondary CTAs */}
-            <div className="mt-8 flex flex-wrap items-center gap-3.5">
+            <div className="mt-7 flex flex-wrap items-center gap-3.5">
               <button
                 type="button"
                 id="hero-demo-btn"
@@ -43,8 +48,8 @@ export default function Hero({ t, lang, onOpenContact, onAskAi }) {
                     section: 'Hero / Inicio',
                     proactiveMessage:
                       lang === 'es'
-                        ? '¡Hola! Veo que estás explorando Fiumi Connect. ¿Qué solución te interesa potenciar hoy: Call Center, Chatbots 24/7, Chat Multiagente, Llamadas IA o Prospekta B2B?'
-                        : 'Hello! I see you are exploring Fiumi Connect. Which solution would you like to explore today: Call Center, 24/7 Chatbots, Multi-Agent Chat, Voice AI, or Prospekta B2B?',
+                        ? '¡Hola! Veo que estás explorando Fiumi Connect. ¿Qué solución te interesa potenciar hoy: Call Center, Chat Multiagente, Chatbots 24/7, Llamadas con IA, Prospekta B2B, CRM personalizado o Apps y Sitios Web?'
+                        : 'Hello! I see you are exploring Fiumi Connect. Which solution would you like to power up today: Call Center, Multi-Agent Chat, 24/7 Chatbots, Voice AI, Prospekta B2B, Custom CRM, or Web Apps & Sites?',
                   })
                 }
                 className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-800 transition-colors hover:border-[#1e3a2f] hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-100 dark:hover:border-[#99c047] dark:hover:bg-slate-800"
@@ -55,7 +60,7 @@ export default function Hero({ t, lang, onOpenContact, onAskAi }) {
             </div>
 
             {/* Clean KPI row */}
-            <div className="mt-10 grid grid-cols-2 gap-6 border-t border-slate-200 pt-7 sm:grid-cols-4 dark:border-slate-800">
+            <div className="mt-9 grid grid-cols-2 gap-6 border-t border-slate-200 pt-7 sm:grid-cols-4 dark:border-slate-800">
               {t.hero.metrics.map((metric) => (
                 <div key={metric.label}>
                   <div className="font-display text-2xl font-extrabold tracking-tight text-[#1e3a2f] dark:text-[#99c047]">
@@ -73,7 +78,7 @@ export default function Hero({ t, lang, onOpenContact, onAskAi }) {
           <div className="lg:col-span-5">
             <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-[#1e3a2f] text-white shadow-xl dark:border-slate-800 dark:bg-[#121f1a]">
               {/* Real photography top banner */}
-              <div className="relative h-52 w-full overflow-hidden sm:h-56">
+              <div className="relative h-44 w-full overflow-hidden sm:h-48">
                 <img
                   src="./images/media/about-image.jpg"
                   alt="Operación corporativa B2B de Fiumi Connect"
@@ -96,9 +101,9 @@ export default function Hero({ t, lang, onOpenContact, onAskAi }) {
               </div>
 
               {/* Clean operational capability rows */}
-              <div className="divide-y divide-white/10 px-5 py-2">
+              <div className="divide-y divide-white/10 px-5 py-1.5">
                 {t.hero.panelItems.map((item) => (
-                  <div key={item.title} className="flex items-start gap-3 py-3.5">
+                  <div key={item.title} className="flex items-start gap-3 py-3">
                     <CheckCircle2 className="mt-0.5 h-4.5 w-4.5 shrink-0 text-[#99c047]" />
                     <div>
                       <div className="text-sm font-semibold text-white">{item.title}</div>

@@ -40,22 +40,20 @@ export default function CallCenterSection({
     <section
       id="call-center"
       data-proactive-section="Servicios de Call Center"
-      className={`scroll-mt-20 border-b border-slate-200/80 py-18 sm:py-22 dark:border-slate-800/80 ${sectionBgClass}`}
+      className={`scroll-mt-20 border-b border-slate-200/80 pt-12 pb-16 sm:pt-14 sm:pb-20 dark:border-slate-800/80 ${sectionBgClass}`}
     >
       <div className="mx-auto max-w-7xl px-4 lg:px-6">
-        <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
-          <div className="max-w-2xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#558b2f] dark:text-[#99c047]">
-              {t.callCenter.eyebrow}
-            </p>
-            <h2 className="mt-2.5 font-display text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl lg:text-[2.15rem] dark:text-white">
-              {t.callCenter.title}
-            </h2>
-            <p className="mt-3 text-base leading-relaxed text-slate-600 dark:text-slate-300">
-              {t.callCenter.subtitle}
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-3">
+        <div className="mx-auto max-w-3xl text-center">
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#558b2f] sm:text-[13px] dark:text-[#99c047]">
+            {t.callCenter.eyebrow}
+          </p>
+          <h2 className="mt-2.5 font-display text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl lg:text-[2.45rem] dark:text-white">
+            {t.callCenter.title}
+          </h2>
+          <p className="mt-3 text-base leading-relaxed text-slate-600 sm:text-[17px] dark:text-slate-300">
+            {t.callCenter.subtitle}
+          </p>
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
             <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
               {t.callCenter.clickHint}
             </p>
