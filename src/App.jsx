@@ -245,18 +245,18 @@ export default function App() {
               onAskAi={triggerAskAi}
             />
 
-            <ServicesSection
-              lang={lang}
-              t={t}
-              onSelectService={setSelectedService}
-              onAskAi={triggerAskAi}
-            />
-
             <CallCenterSection
               lang={lang}
               t={t}
               onSelectCallCenterService={setSelectedCallCenterItem}
               onNavigate={handleNavigate}
+            />
+
+            <ServicesSection
+              lang={lang}
+              t={t}
+              onSelectService={setSelectedService}
+              onAskAi={triggerAskAi}
             />
 
             <ProspektaSection

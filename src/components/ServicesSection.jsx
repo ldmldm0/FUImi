@@ -34,7 +34,7 @@ export default function ServicesSection({ lang, t, onSelectService, onAskAi }) {
   return (
     <section
       id="soluciones"
-      className="scroll-mt-20 border-b border-slate-200/80 bg-[#f8fafc] py-18 sm:py-22 dark:border-slate-800/80 dark:bg-[#0e1613]"
+      className="scroll-mt-20 border-b border-slate-200/80 bg-white py-18 sm:py-22 dark:border-slate-800/80 dark:bg-[#0b110f]"
     >
       <div className="mx-auto max-w-7xl px-4 lg:px-6">
         {/* Section header */}
@@ -89,7 +89,7 @@ export default function ServicesSection({ lang, t, onSelectService, onAskAi }) {
             return (
               <article
                 key={service.id}
-                className={`group flex flex-col justify-between rounded-xl border border-slate-200/90 bg-white p-6 shadow-xs transition-all hover:-translate-y-0.5 hover:border-[#7cb342]/70 hover:shadow-md dark:border-slate-800 dark:bg-[#131e1a] dark:hover:border-[#7cb342]/60 ${
+                className={`group flex flex-col justify-between rounded-xl border border-slate-200/90 bg-[#f8fafc] p-6 shadow-xs transition-all hover:-translate-y-0.5 hover:border-[#7cb342]/70 hover:bg-white hover:shadow-md dark:border-slate-800 dark:bg-[#121c18] dark:hover:border-[#7cb342]/60 dark:hover:bg-[#16231e] ${
                   isFullWidthLast ? 'md:col-span-2 lg:col-span-3 lg:flex-row lg:items-center lg:gap-10' : ''
                 }`}
               >

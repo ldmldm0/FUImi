@@ -29,11 +29,18 @@ export default function CallCenterSection({
   isSubpage = false,
   onNavigate,
 }) {
+  const sectionBgClass = isSubpage
+    ? 'bg-white dark:bg-[#0b110f]'
+    : 'bg-[#f8fafc] dark:bg-[#0e1613]'
+  const cardBgClass = isSubpage
+    ? 'bg-[#f8fafc] hover:bg-white dark:bg-[#121c18] dark:hover:bg-[#16231e]'
+    : 'bg-white hover:bg-white dark:bg-[#131e1a] dark:hover:bg-[#172520]'
+
   return (
     <section
       id="call-center"
       data-proactive-section="Servicios de Call Center"
-      className="scroll-mt-20 border-b border-slate-200/80 bg-white py-18 sm:py-22 dark:border-slate-800/80 dark:bg-[#0b110f]"
+      className={`scroll-mt-20 border-b border-slate-200/80 py-18 sm:py-22 dark:border-slate-800/80 ${sectionBgClass}`}
     >
       <div className="mx-auto max-w-7xl px-4 lg:px-6">
         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
@@ -76,7 +83,7 @@ export default function CallCenterSection({
                 id={`callcenter-card-${item.id}`}
                 type="button"
                 onClick={() => onSelectCallCenterService(item)}
-                className="group flex h-full cursor-pointer flex-col justify-between rounded-xl border border-slate-200/90 bg-[#f8fafc] p-5 text-left shadow-2xs transition-all hover:-translate-y-0.5 hover:border-[#7cb342]/75 hover:bg-white hover:shadow-md focus:ring-2 focus:ring-[#7cb342]/40 focus:outline-none dark:border-slate-800 dark:bg-[#121c18] dark:hover:border-[#99c047]/70 dark:hover:bg-[#16231e]"
+                className={`group flex h-full cursor-pointer flex-col justify-between rounded-xl border border-slate-200/90 p-5 text-left shadow-2xs transition-all hover:-translate-y-0.5 hover:border-[#7cb342]/75 hover:shadow-md focus:ring-2 focus:ring-[#7cb342]/40 focus:outline-none dark:border-slate-800 dark:hover:border-[#99c047]/70 ${cardBgClass}`}
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
